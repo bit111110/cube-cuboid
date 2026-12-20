@@ -112,6 +112,7 @@ mark{background:linear-gradient(transparent 30%,#fff176 30%);color:inherit;paddi
 #ghost{position:fixed;pointer-events:none;z-index:9;background:var(--sun);color:#141a2e;font:900 20px "Noto Sans TC",sans-serif;padding:8px 14px;border-radius:12px;transform:translate(-50%,-130%);box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .gc{fill:var(--bg);stroke:var(--line);stroke-width:2;stroke-dasharray:6 4}.gc.on{fill:var(--sun);stroke:var(--coral);stroke-width:3;stroke-dasharray:none}
 .lt{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:4;paint-order:stroke}
+.nf.nbad{fill:#ff9f43;fill-opacity:.95;stroke:#c2410c;stroke-width:4}.nmiss{fill:#ffc2d6;fill-opacity:.9;stroke:#e0306e;stroke-width:3.5;stroke-dasharray:8 5;stroke-linejoin:round}.lmiss{font:900 17px "Noto Sans TC",sans-serif;fill:#b0124a;text-anchor:middle;dominant-baseline:central;stroke:#fff;stroke-width:4;paint-order:stroke}
 .warnt{font:900 18px "Noto Sans TC",sans-serif;fill:var(--coral);text-anchor:middle;stroke:var(--bg);stroke-width:5;paint-order:stroke}
 .fold{display:flex;align-items:center;gap:8px;flex:1 1 100%;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700}
 .fold input{flex:1;min-height:44px;accent-color:var(--band)}
@@ -481,7 +482,17 @@ function finishNet(N){
  const C=netPos(N,1).map(cent),cc=cent(C);N.closed=C;
  N.pair=C.map(c=>{const v=[0,1,2].map(i=>c[i]-cc[i]),m=v.map(Math.abs);return m.indexOf(Math.max.apply(null,m))});
  N.overlap=C.some((c,i)=>C.some((d,j)=>j<i&&dist(c,d)<0.01*N.R));
+ N.bad=[];N.miss=[];if(N.fold)netCheck(N);
  return N;}
+// 摺起來以後：找出沒蓋到的位置（粉紅色）和放錯、疊在一起的面（橘色）
+function netCheck(N){const r=N.hinge.findIndex(h=>!h);if(r<0)return;const P=netPos(N,1),rp=N.faces[r].p,e=N.R*0.004;
+ const xs=rp.map(p=>p[0]),zs=rp.map(p=>p[2]),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),z0=Math.min.apply(null,zs),z1=Math.max.apply(null,zs);
+ let H=0;N.hinge.forEach((h,i)=>{if(h&&h.p===r)P[i].forEach(p=>{H=Math.max(H,p[1])})});if(H<=e)return;
+ const sl=[[[x0,0,z0],[x1,0,z0],[x1,0,z1],[x0,0,z1]],[[x0,H,z0],[x1,H,z0],[x1,H,z1],[x0,H,z1]],[[x0,0,z0],[x0,H,z0],[x0,H,z1],[x0,0,z1]],[[x1,0,z0],[x1,H,z0],[x1,H,z1],[x1,0,z1]],[[x0,0,z0],[x1,0,z0],[x1,H,z0],[x0,H,z0]],[[x0,0,z1],[x1,0,z1],[x1,H,z1],[x0,H,z1]]];
+ const same=(A,B)=>A.every(a=>B.some(b=>dist(a,b)<e));
+ const who=sl.map(S=>P.map((f,i)=>same(f,S)?i:-1).filter(i=>i>=0));
+ N.miss=sl.filter((S,k)=>!who[k].length);
+ P.forEach((f,i)=>{const k=who.findIndex(w=>w.indexOf(i)>=0);if(k<0||who[k].length>1)N.bad.push(i)});}
 function netPos(N,u){return N.faces.map((f,i)=>{let pts=f.p.map(x=>x.slice()),h=N.hinge[i];while(h){const ang=(N.fold?u:1-u)*Math.PI/2*h.sg;pts=pts.map(p=>rotA(p,h.a,h.b,ang));h=N.hinge[h.p]}return pts})}
 function gridNet(cells,labs,size,root){
  const s=size||1,faces=cells.map((c,i)=>({p:[[c[0]*s,0,c[1]*s],[(c[0]+1)*s,0,c[1]*s],[(c[0]+1)*s,0,(c[1]+1)*s],[c[0]*s,0,(c[1]+1)*s]],lab:labs[i],w:s,h:s}));
@@ -512,11 +523,14 @@ const NVIEW=[['cross','正方體（十字形）'],['n132','正方體（另一種
 function renderNet(N,u,o){o=o||{};const P=netPos(N,u),rot=o.rot||S.rot,c1=Math.cos(rot.y),s1=Math.sin(rot.y),c2=Math.cos(rot.p),s2=Math.sin(rot.p);
  const all=[].concat.apply([],P),cc=cent(all),sc=165/N.R;
  const pr=p=>{const x=p[0]-cc[0],y=p[1]-cc[1],z=p[2]-cc[2],x1=x*c1+z*s1,z1=-x*s1+z*c1;return{x:200+x1*sc,y:200-(y*c2-z1*s2)*sc,z:y*s2+z1*c2}};
- const F=P.map((pts,i)=>{const q=pts.map(pr);return{i:i,q:q,z:q.reduce((a,b)=>a+b.z,0)/4}}).sort((a,b)=>a.z-b.z);
+ const shut=u>0.98&&N.miss&&(N.miss.length||N.bad.length);
+ const F=P.map((pts,i)=>{const q=pts.map(pr);return{i:i,q:q,z:q.reduce((a,b)=>a+b.z,0)/4}}).concat(shut?N.miss.map(pts=>{const q=pts.map(pr);return{i:-1,q:q,z:q.reduce((a,b)=>a+b.z,0)/4}}):[]).sort((a,b)=>a.z-b.z);
  if(o.fit){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;F.forEach(f=>f.q.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}));
   const B=typeof o.fit==='number'?o.fit:380,k=Math.min(B/Math.max(x1-x0,1),B/Math.max(y1-y0,1)),mx=(x0+x1)/2,my=(y0+y1)/2;F.forEach(f=>f.q.forEach(p=>{p.x=200+(p.x-mx)*k+(o.shift||[0,0])[0];p.y=200+(p.y-my)*k+(o.shift||[0,0])[1]}));
   o._t=p=>{const q=pr(p);return{x:200+(q.x-mx)*k+(o.shift||[0,0])[0],y:200+(q.y-my)*k+(o.shift||[0,0])[1]}}}
- let out='';F.forEach(f=>{const cls=o.cls?o.cls(f.i):'',pt=f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
+ let out='';F.forEach(f=>{const pt=f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
+  if(f.i<0){const mx=f.q.reduce((a,b)=>a+b.x,0)/4,my=f.q.reduce((a,b)=>a+b.y,0)/4;out+=`<polygon points="${pt}" class="nmiss"/><text x="${f1(mx)}" y="${f1(my)}" class="lmiss">沒蓋到</text>`;return}
+  const cls=(o.cls?o.cls(f.i):'')+(shut&&N.bad.indexOf(f.i)>=0?' nbad':'');
   out+=`<polygon points="${pt}" class="nf ${cls}"${o.tap?` data-k="n${f.i}"`:''}/>`;
   const t=o.text?o.text(f.i):[N.faces[f.i].lab];const cx=f.q.reduce((a,b)=>a+b.x,0)/4,cy=f.q.reduce((a,b)=>a+b.y,0)/4;
   t.forEach((s,n)=>{out+=`<text x="${f1(cx)}" y="${f1(cy+(n-(t.length-1)/2)*20)}" class="${n?'lt':'lf'}">${s}</text>`})});
@@ -525,7 +539,7 @@ function renderNet(N,u,o){o=o||{};const P=netPos(N,u),rot=o.rot||S.rot,c1=Math.c
   out+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" class="dl${d.big?' big':''}" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
   out+=`<text x="${f1((a.x+b.x)/2+ux*13)}" y="${f1((a.y+b.y)/2+uy*13)}" class="dt${d.big?' big':''}">${d.t}</text>`});
  if(o.pulse!=null){const f=F.find(x=>x.i===o.pulse);if(f)out+=`<polygon points="${f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="pz"/>`}
- if(N.overlap&&u>0.98)out+=`<text x="200" y="26" class="warnt">有兩個面疊在一起，有一邊沒蓋到！</text>`;
+ if(shut&&!N.gap)out+=`<text x="200" y="26" class="warnt">橘色的面疊在一起，粉紅色的地方沒蓋到！</text>`;
  return out;}
 function foldBar(u,pulse){return `<label class="fold${pulse?' pzb':''}"><span>攤開</span><input type="range" id="fold" min="0" max="100" step="1" value="${Math.round(u*100)}" aria-label="摺起來的程度"><span>摺起來</span></label><button data-act="nanim" data-v="1">摺起來</button><button data-act="nanim" data-v="0">攤開</button><button data-act="ntop">從上面看</button><button data-act="reset">轉回原來</button>`}
 let anim=null;
@@ -575,7 +589,7 @@ const NSUM5={pre:'剪下來的 6 個格子要',c:['連在一起','分開'],a:0,p
 // 長方體：中間 4 個面合成一個大長方形（照手冊：長 5、寬 2、高 3）
 NETS.band=rectNet([[0,2,5,3],[5,2,2,3],[7,2,5,3],[12,2,2,3],[0,0,5,2],[0,5,5,2]],0);
 ['甲','丙','己','戊','乙','丁'].forEach((l,i)=>{NETS.band.faces[i].lab=l});
-NETS.bandM=rectNet([[0,2,14,3],[0,0,5,2],[0,5,5,2]],0);
+NETS.bandM=rectNet([[0,2,14,3],[0,0,5,2],[0,5,5,2]],0);NETS.bandM.miss=[];NETS.bandM.bad=[];
 ['大長方形','乙','丁'].forEach((l,i)=>{NETS.bandM.faces[i].lab=l});
 const BSIDE=[0,1,2,3];
 function bandFix(z){['bsel','bend'].forEach(k=>{if(!z[k])z[k]=[]});if(!z.bt)z.bt=[[],[]];if(!z.bans)z.bans=[null,null];if(!z.bfirst)z.bfirst=[null,null];if(z.bq==null)z.bq=0;if(z.merged==null)z.merged=false;return z}
@@ -717,7 +731,7 @@ function panelCut(){const c=S.cut;
  let box='';
  if(c.phase==='fold'){
   if(c.ok===true)box=`<div class="ok"><b>成功了！</b>摺起來是一個正方體，這就是正方體的展開圖。${c.step===1?'它和剛剛那個不一樣，展開圖真的有很多種！':''}</div><div class="row"><button class="pri" data-act="cnext">${c.step===0?'下一步：再剪一個不一樣的':'下一步：長方體'}</button><button data-act="cback">回到方格紙</button></div>`;
-  else if(c.ok===false)box=`<div class="warn"><b>摺不起來！</b>有面疊在一起，還有一邊沒蓋到，這不是正方體的展開圖。回到方格紙，換幾格再試試看。</div><div class="row"><button class="pri" data-act="cback">回到方格紙改一改</button></div>`;
+  else if(c.ok===false)box=`<div class="warn"><b>摺不起來！</b>看左邊：<b style="color:#c2410c">橘色</b>的面疊在一起，<b style="color:#b0124a">粉紅色</b>的地方沒有面蓋到，這不是正方體的展開圖。回到方格紙，換幾格再試試看。</div><div class="row"><button class="pri" data-act="cback">回到方格紙改一改</button></div>`;
   else box='<p class="ins">正在摺……</p>';}
  else box=`${c.msg?`<div class="warn">${c.msg}</div>`:''}${c.hint?`<div class="hintbox"><b>提示：</b>正方體有 6 個面，要選 6 格，而且格子要邊和邊連在一起。想一想摺起來時，每一格會變成正方體的哪一面。${c.hint>1?'<br>看看左邊閃動的格子。':''}</div>`:''}
 <div class="counter"><span>已經選了</span><b>${c.cells.length}</b><span>格</span></div>
@@ -769,7 +783,7 @@ function stageNetArea(){const sv=$('#stage');
  if(S.tab==='net'){
   if(S.pane==='cut'){const c=S.cut;
    if(c.step>=3){sv.innerHTML=renderNet(NETS.cross,S.nu,{cls:i=>'p'+NETS.cross.pair[i]});return}
-   if(c.step===2){const N=CAND[c.cand];sv.innerHTML=renderNet(N,S.nu,{text:()=>[]})+(N.gap&&S.nu>0.98?'<text x="200" y="26" class="warnt">邊對不起來，有地方沒蓋到！</text>':'');return}
+   if(c.step===2){const N=CAND[c.cand];sv.innerHTML=renderNet(N,S.nu,{text:()=>[]})+(N.gap&&S.nu>0.98?'<text x="200" y="26" class="warnt">邊對不起來：橘色的面放錯，粉紅色的地方沒蓋到！</text>':'');return}
    if(c.phase==='fold'){const N=cutNet();sv.innerHTML=renderNet(N,c.u,{text:()=>[],cls:i=>c.ok===true?'p'+N.pair[i]:''});return}
    sv.innerHTML=renderGrid();return}
   if(S.pane==='ask'){const q=curQ(),N=NETS[q?q.net:'cross'];sv.innerHTML=renderNet(N,S.nu,{});return}
