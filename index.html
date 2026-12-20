@@ -103,6 +103,7 @@ td.q{color:var(--mute)}
 :root[data-theme=dark] .nf.p0{fill:#3a5aa8}:root[data-theme=dark] .nf.p1{fill:#8a6d1c}:root[data-theme=dark] .nf.p2{fill:#2c7553}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nf.p0{fill:#3a5aa8}:root:not([data-theme=light]) .nf.p1{fill:#8a6d1c}:root:not([data-theme=light]) .nf.p2{fill:#2c7553}}
 .nf.mk{fill:var(--sun)}
+.gc{fill:var(--bg);stroke:var(--line);stroke-width:2;stroke-dasharray:6 4}.gc.on{fill:var(--sun);stroke:var(--coral);stroke-width:3;stroke-dasharray:none}
 .lt{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:4;paint-order:stroke}
 .warnt{font:900 18px "Noto Sans TC",sans-serif;fill:var(--coral);text-anchor:middle;stroke:var(--bg);stroke-width:5;paint-order:stroke}
 .fold{display:flex;align-items:center;gap:8px;flex:1 1 100%;background:var(--bg);border-radius:14px;padding:4px 12px;font-weight:700}
@@ -182,7 +183,7 @@ const share=(e,k)=>{const x=EDGES[e],y=EDGES[k];return x.a===y.a||x.a===y.b||x.b
 const KIND={v:{t:'頂點',n:8},e:{t:'邊',n:12},f:{t:'面',n:6}};
 const SH={cube:'正方體',cuboid:'長方體'};
 const INS={v:'點一下每一個頂點做記號。被擋住的頂點，可以點虛線上的圓圈，或把圖形轉過來再點。',e:'點一下每一個邊做記號，數過的邊會變紅色。虛線是看不到的邊，也要數喔。',f:'點一下每一個面做記號。背面和底下的面點不到，要把圖形轉過來才點得到。'};
-const DEF={tab:'count',shape:'cube',dims:[5,2,3],rot:{y:-0.6,p:0.45},labels:true,hidden:true,kind:'v',marked:[],note:'',done:{cube:{},cuboid:{}},rk:'f',sel:null,pane:'do',qz:{count:{i:0,ans:[],first:[],tried:[],redo:null},rel:{i:0,ans:[],first:[],tried:[],redo:null},net:{i:0,ans:[],first:[],tried:[],redo:null}},fd:{i:0,marked:[],ok:false,msg:'',last:0,hint:0,sel:null,pick:{},chk:false},nv:'cross',nu:0,cut:{step:0,cuts:[],done:false,msg:'',last:0,hint:0,u:1,pick:{},chk:false},ar:{flat:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},solid:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},sum:{pick:{},chk:false}}};
+const DEF={tab:'count',shape:'cube',dims:[5,2,3],rot:{y:-0.6,p:0.45},labels:true,hidden:true,kind:'v',marked:[],note:'',done:{cube:{},cuboid:{}},rk:'f',sel:null,pane:'do',qz:{count:{i:0,ans:[],first:[],tried:[],redo:null},rel:{i:0,ans:[],first:[],tried:[],redo:null},net:{i:0,ans:[],first:[],tried:[],redo:null}},fd:{i:0,marked:[],ok:false,msg:'',last:0,hint:0,sel:null,pick:{},chk:false},nv:'cross',nu:0,cut:{step:0,cells:[],phase:'grid',ok:null,u:0,msg:'',last:0,hint:0,prev:[],cand:0,folded:{},ans:null,first:null,tried:[],pick:{},chk:false},ar:{flat:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},solid:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},sum:{pick:{},chk:false}}};
 let S;
 const dimsOf=sh=>sh==='cube'?[3,3,3]:S.dims.slice();
 
@@ -446,7 +447,7 @@ function drawAll(){
 
 // ===== 展開圖和表面積 =====
 const NETROT={y:-0.35,p:1.05};
-const defRot=()=>(S.tab==='net'&&S.pane!=='cut')||(S.tab==='area'&&S.pane==='flat')?{y:NETROT.y,p:NETROT.p}:{y:DEF.rot.y,p:DEF.rot.p};
+const defRot=()=>S.tab==='net'||(S.tab==='area'&&S.pane==='flat')?{y:NETROT.y,p:NETROT.p}:{y:DEF.rot.y,p:DEF.rot.p};
 const nrm=v=>{const L=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return[v[0]/L,v[1]/L,v[2]/L]};
 function rotA(p,a,b,t){const k=nrm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),v=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],c=Math.cos(t),s=Math.sin(t),d=k[0]*v[0]+k[1]*v[1]+k[2]*v[2],cr=[k[1]*v[2]-k[2]*v[1],k[2]*v[0]-k[0]*v[2],k[0]*v[1]-k[1]*v[0]];return[0,1,2].map(i=>a[i]+v[i]*c+cr[i]*s+k[i]*d*(1-c))}
 const cent=pts=>[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
@@ -516,27 +517,53 @@ const NSUM=[
  {pre:'都是一樣大的',c:['正方形','長方形'],a:0,post:'。'},
  {pre:'長方體的展開圖中，',c:['相對','相鄰'],a:0,post:'的兩個面一樣大。'},
  {pre:'摺起來以後是相對的兩個面，在展開圖上',c:['會','不會'],a:1,post:'連在一起。'},
- {pre:'把正方體的盒子剪開攤平，要剪',c:['5','7','12'],a:1,post:'刀，留下 5 個邊連著。'}];
+ {pre:'剪下來的 6 個格子要',c:['連在一起','分開'],a:0,post:'，摺起來不能有面疊在一起。'}];
 const ASUM=[
  {pre:'正方體或長方體所有面的面積加起來，叫作',c:['表面積','周長'],a:0,post:'。'},
  {pre:'展開圖 6 個面的面積加起來，',c:['等於','大於'],a:0,post:'表面積。'},
  {pre:'正方體的表面積＝邊長×邊長×',c:['4','6','8'],a:1,post:'。'},
  {pre:'長方體相對的兩個面',c:['一樣大','不一樣大'],a:0,post:'，'},
  {pre:'所以長方體的表面積＝（上面＋前面＋右面）×',c:['2','3','6'],a:0,post:'。'}];
-// 自己剪
-const CUTS=[{d:[3,3,3],name:'正方體'},{d:QD,name:'長方體'}];
-function cutCheckPulse(){const c=S.cut,t=cutTree(c.cuts);
- if(t.conn<6){const k=c.cuts.find(k=>{const f=EDGES[k].f;return(t.lost.indexOf(f[0])>=0)!==(t.lost.indexOf(f[1])>=0)});return k!=null?'e'+k:null}
- const k=EDGES.map((e,k)=>k).find(k=>c.cuts.indexOf(k)<0&&cutTree(c.cuts.concat([k])).conn===6);return k!=null?'e'+k:null}
+// 自己剪：方格紙
+const GW=5,GH=4,GS=64;
+const CROSSG=[[2,0],[1,1],[2,1],[3,1],[2,2],[2,3]];
+function canon(cells){let best=null;[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1]].forEach(t=>{let c=cells.map(p=>{let x=p[0]*t[0],y=p[1]*t[1];return t[2]?[y,x]:[x,y]});const mx=Math.min.apply(null,c.map(p=>p[0])),my=Math.min.apply(null,c.map(p=>p[1]));const s=c.map(p=>(p[0]-mx)+','+(p[1]-my)).sort().join(';');if(best===null||s<best)best=s});return best}
+function connected(cells){if(!cells.length)return false;const seen=[0],q=[0];while(q.length){const i=q.shift();cells.forEach((d,j)=>{if(seen.indexOf(j)<0&&Math.abs(d[0]-cells[i][0])+Math.abs(d[1]-cells[i][1])===1){seen.push(j);q.push(j)}})}return seen.length===cells.length}
+function rectNet(rects,root){const faces=rects.map(r=>({p:[[r[0],0,r[1]],[r[0]+r[2],0,r[1]],[r[0]+r[2],0,r[1]+r[3]],[r[0],0,r[1]+r[3]]],lab:'',w:r[2],h:r[3]})),hinge=rects.map(()=>null),seen=[root],q=[root];
+ const share=(A,B)=>{const lo=(a,b)=>Math.max(a,b),hi=(a,b)=>Math.min(a,b);
+  for(const xa of[A[0],A[0]+A[2]])for(const xb of[B[0],B[0]+B[2]])if(xa===xb&&(xa===A[0])!==(xb===B[0])){const z1=lo(A[1],B[1]),z2=hi(A[1]+A[3],B[1]+B[3]);if(z2>z1)return[[xa,0,z1],[xa,0,z2]]}
+  for(const za of[A[1],A[1]+A[3]])for(const zb of[B[1],B[1]+B[3]])if(za===zb&&(za===A[1])!==(zb===B[1])){const x1=lo(A[0],B[0]),x2=hi(A[0]+A[2],B[0]+B[2]);if(x2>x1)return[[x1,0,za],[x2,0,za]]}return null};
+ while(q.length){const i=q.shift();rects.forEach((r,j)=>{if(seen.indexOf(j)>=0)return;const s=share(rects[i],r);if(s){hinge[j]={c:j,p:i,a:s[0],b:s[1]};seen.push(j);q.push(j)}})}
+ return finishNet({faces:faces,hinge:hinge,fold:true})}
+const CAND=[NETS.box,(()=>{const N=rectNet([[0,0,5,3],[0,3,5,2],[0,-2,5,2],[-2,0,2,3],[5,0,2,3],[1,-7,3,5]],0);N.gap=true;return N})(),boxNet(QD,cutTree(cutsFor([[1,2],[2,0],[0,3],[1,4],[1,5]])).tree)];
+CAND.forEach(N=>N.faces.forEach(f=>{f.lab=''}));
+const cutCells=()=>S.cut.cells.map(i=>[i%GW,Math.floor(i/GW)]);
+function cutNet(){const cells=cutCells();let root=0,best=-1;cells.forEach((c,i)=>{const d=cells.filter(e=>Math.abs(e[0]-c[0])+Math.abs(e[1]-c[1])===1).length;if(d>best){best=d;root=i}});const N=gridNet(cells,cells.map(()=>''),1,root);return N}
+function renderGrid(){const c=S.cut,ox=(400-GW*GS)/2,oy=(400-GH*GS)/2;let out='';
+ let pulse=null;if(c.hint>1){const sel=cutCells(),key=p=>p[0]+','+p[1],cs=CROSSG.map(key),extra=sel.find(p=>cs.indexOf(key(p))<0);pulse=extra?extra:CROSSG.find(p=>sel.map(key).indexOf(key(p))<0)}
+ for(let r=0;r<GH;r++)for(let k=0;k<GW;k++){const i=r*GW+k,on=c.cells.indexOf(i)>=0;out+=`<rect x="${ox+k*GS}" y="${oy+r*GS}" width="${GS}" height="${GS}" class="gc${on?' on':''}" data-k="g${i}"/>`}
+ if(pulse)out+=`<rect x="${ox+pulse[0]*GS}" y="${oy+pulse[1]*GS}" width="${GS}" height="${GS}" class="pz"/>`;
+ return out}
+const NSUM5={pre:'剪下來的 6 個格子要',c:['連在一起','分開'],a:0,post:'，摺起來不能有面疊在一起。'};
 function panelCut(){const c=S.cut;
- if(c.step>=CUTS.length)return gSum('net',NSUM,[[0],[1,2],[3],[4],[5]],c,'展開圖是沿著盒子的一些邊剪開、攤平的圖形。正方體的展開圖是 6 個一樣大的正方形；長方體展開圖中，相對的兩個面一樣大。','從括號裡選一個，全部選好再按「檢查」。不確定的話，可以按「看一看」再摺摺看。')+'<div class="row" style="margin-top:8px"><button data-act="crestart">再剪一次</button></div>';
- const st=CUTS[c.step],n=c.cuts.length;let box='';
- if(c.done)box=`<div class="ok"><b>成功了！</b>你剪了 ${n} 刀，攤開就是${st.name}的展開圖。用下面的拉桿，可以再摺回去看看。</div>${c.step===1?'<div class="ok">比一比：正方體和長方體都剪了 7 刀，留下 5 個邊連著，6 個面才攤得平。</div>':''}<div class="row"><button class="pri" data-act="cnext">${c.step===CUTS.length-1?'做總結':'下一步：剪長方體'}</button><button data-act="cagain">重新剪一個不一樣的</button></div>`;
- else box=`${c.msg?`<div class="warn">${c.msg}</div>`:''}${c.hint?`<div class="hintbox"><b>提示：</b>6 個面要連在一起，但不能黏得太緊。每個面都要留一個邊和別的面連著。${c.hint>1?'<br>看看左邊閃動的邊。':''}</div>`:''}
-<div class="counter"><span>已經剪了</span><b>${n}</b><span>刀</span></div>
-<div class="row"><button class="pri" data-act="ccheck">攤開看看</button><button data-act="cclear">全部黏回去</button></div>`;
- return `<p class="note" style="margin:0">第 ${c.step+1} 步，共 ${CUTS.length+1} 步（最後一步是總結）</p><div class="prog"><i style="width:${(c.step/(CUTS.length+1)*100).toFixed(1)}%"></i></div>
-<h2>用剪刀剪開${st.name}</h2><p class="ins">點一下盒子的邊，就是用剪刀剪開那個邊（紅色）。再點一次可以黏回去。剪好了按「攤開看看」，看能不能攤平變成展開圖。</p>${box}`;}
+ if(c.step>=3)return gSum('net',NSUM,[[0],[1,2],[3],[4],[5]],c,'展開圖是把盒子沿著一些邊剪開、攤平的圖形。正方體的展開圖是 6 個連在一起、一樣大的正方形，而且有很多種；長方體展開圖中，相對的兩個面一樣大。','從括號裡選一個，全部選好再按「檢查」。不確定的話，可以按「看一看」再摺摺看。')+'<div class="row" style="margin-top:8px"><button data-act="crestart">從頭再剪一次</button></div>';
+ const head=`<p class="note" style="margin:0">第 ${c.step+1} 步，共 4 步（最後一步是總結）</p><div class="prog"><i style="width:${(c.step/4*100).toFixed(1)}%"></i></div>`;
+ if(c.step===2){const f=Object.keys(c.folded).length,done=c.ans!=null,lock=done||f<3;
+  let box='';
+  if(done)box=`<div class="ok"><b>${c.first===1?'答對了！':'這次答對了！'}</b>第 2 個圖形上面那一塊放反了（3×5 不是 5×3），摺起來邊對不起來，所以不能摺成長方體。長方體相對的兩個面要一樣大，才摺得起來。</div><div class="row"><button class="pri" data-act="cnext">做總結</button></div>`;
+  else box=`${c.tried.length?'<div class="warn"><b>不對喔。</b>回到左邊，三個圖形都再摺一次，看哪一個邊對不起來。</div>':''}${c.hint?'<div class="hintbox"><b>提示：</b>每一個都要按「摺起來」，看看摺好以後是不是一個完整的長方體。'+(c.hint>1?'<br>看看左邊閃動的拉桿。':'')+'</div>':''}<p class="note">已經摺過 ${f} 個，三個都摺過以後，答案的按鈕就會打開。</p>`;
+  return head+`<h2>哪一個可以摺成長方體？</h2><p class="ins">這三個圖形都是長 5、寬 3、高 2 的長方體的面。選一個，用拉桿摺摺看。</p>
+<div class="seg">${[0,1,2].map(i=>`<button data-act="ccand" data-v="${i}" aria-pressed="${c.cand===i}">第 ${i+1} 個${c.folded[i]?' ✓':''}</button>`).join('')}</div>
+<p class="qt">哪一個<b>不能</b>摺成長方體？</p><div class="ch">${[0,1,2].map(i=>{const w=c.tried.indexOf(i)>=0;return `<button data-act="cans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===1?'right':w?'wrong':''}">第 ${i+1} 個</button>`}).join('')}</div>${box}`;}
+ let box='';
+ if(c.phase==='fold'){
+  if(c.ok===true)box=`<div class="ok"><b>成功了！</b>摺起來是一個正方體，這就是正方體的展開圖。${c.step===1?'它和剛剛那個不一樣，展開圖真的有很多種！':''}</div><div class="row"><button class="pri" data-act="cnext">${c.step===0?'下一步：再剪一個不一樣的':'下一步：長方體'}</button><button data-act="cback">回到方格紙</button></div>`;
+  else if(c.ok===false)box=`<div class="warn"><b>摺不起來！</b>有面疊在一起，還有一邊沒蓋到，這不是正方體的展開圖。回到方格紙，換幾格再試試看。</div><div class="row"><button class="pri" data-act="cback">回到方格紙改一改</button></div>`;
+  else box='<p class="ins">正在摺……</p>';}
+ else box=`${c.msg?`<div class="warn">${c.msg}</div>`:''}${c.hint?`<div class="hintbox"><b>提示：</b>正方體有 6 個面，要選 6 格，而且格子要邊和邊連在一起。想一想摺起來時，每一格會變成正方體的哪一面。${c.hint>1?'<br>看看左邊閃動的格子。':''}</div>`:''}
+<div class="counter"><span>已經選了</span><b>${c.cells.length}</b><span>格</span></div>
+<div class="row"><button class="pri" data-act="ccheck">剪下來摺摺看</button><button data-act="cclear">全部清掉</button></div>`;
+ return head+`<h2>${c.step===0?'剪出一個正方體的展開圖':'再剪一個不一樣的展開圖'}</h2><p class="ins">在左邊的方格紙上，點選你要剪下來的格子（變黃色），再點一次可以取消。選好了按「剪下來摺摺看」。</p>${box}`;}
 function panelNetDo(){const k=S.nv,N=NETS[k];
  return `<h2>展開圖是什麼？</h2><p>沿著盒子的一些邊剪開，攤平在桌上，得到的圖形叫作<b>展開圖</b>。展開圖摺起來，又可以變回盒子。</p>
 <div class="seg" style="flex-wrap:wrap">${NVIEW.map(x=>`<button data-act="nview" data-v="${x[0]}" aria-pressed="${k===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -571,10 +598,11 @@ function panelArea(){const list=AR[S.pane],z=arZ();
 <div class="ch">${st.c.map((c,i)=>{const w=z.tried.indexOf(i)>=0;return `<button data-act="aans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===st.a?'right':w?'wrong':''}">${c}</button>`}).join('')}</div>${box}`;}
 function stageNetArea(){const sv=$('#stage');
  if(S.tab==='net'){
-  if(S.pane==='cut'){const c=S.cut,st=CUTS[c.step];
-   if(!st){sv.innerHTML=renderNet(NETS.cross,S.nu,{cls:i=>'p'+NETS.cross.pair[i]});return}
-   if(c.done){const N=boxNet(st.d,cutTree(c.cuts).tree);sv.innerHTML=renderNet(N,c.u,{cls:i=>'p'+N.pair[i]});return}
-   sv.innerHTML=render({d:st.d,rot:S.rot,mode:'redo',kind:'e',marked:c.cuts.map(k=>'e'+k),noNum:true,hidden:true,labels:false,hint:c.hint>1?cutCheckPulse():null});return}
+  if(S.pane==='cut'){const c=S.cut;
+   if(c.step>=3){sv.innerHTML=renderNet(NETS.cross,S.nu,{cls:i=>'p'+NETS.cross.pair[i]});return}
+   if(c.step===2){const N=CAND[c.cand];sv.innerHTML=renderNet(N,S.nu,{text:()=>[]})+(N.gap&&S.nu>0.98?'<text x="200" y="26" class="warnt">邊對不起來，有地方沒蓋到！</text>':'');return}
+   if(c.phase==='fold'){const N=cutNet();sv.innerHTML=renderNet(N,c.u,{text:()=>[],cls:i=>c.ok===true?'p'+N.pair[i]:''});return}
+   sv.innerHTML=renderGrid();return}
   if(S.pane==='ask'){const q=curQ(),N=NETS[q?q.net:'cross'];sv.innerHTML=renderNet(N,S.nu,{});return}
   const N=NETS[S.nv];sv.innerHTML=renderNet(N,S.nu,{cls:i=>'p'+N.pair[i]});return}
  const list=AR[S.pane],z=arZ(),st=list[Math.min(z.i,list.length-1)];
@@ -585,9 +613,11 @@ function stageNetArea(){const sv=$('#stage');
 function barsNetArea(){
  $('#dims').innerHTML='';
  if(S.tab==='net'){const cut=S.pane==='cut',c=S.cut;
-  $('#shapebar').innerHTML=`<p class="note" style="margin:4px">${cut?(c.step<CUTS.length&&!c.done?'點盒子的邊來剪開，可以轉動盒子剪背面的邊。':'拉動拉桿，把展開圖摺起來、攤開。'):'拉動拉桿，把展開圖摺起來、攤開。'}</p>`;
-  if(cut&&c.step<CUTS.length&&!c.done)$('#viewbar').innerHTML='<button data-act="reset">轉回原來</button>';
-  else{const q=S.pane==='ask'?curQ():null,z=S.qz.net,pul=q&&z&&z.redo&&!z.redo.ok&&z.redo.hint>1;$('#viewbar').innerHTML=foldBar(cut&&c.step<CUTS.length?c.u:S.nu,pul)}
+  const grid=cut&&c.step<2&&c.phase!=='fold';
+  $('#shapebar').innerHTML=`<p class="note" style="margin:4px">${grid?'方格紙：點格子選你要剪下來的部分。':'拉動拉桿，把展開圖摺起來、攤開。'}</p>`;
+  if(grid)$('#viewbar').innerHTML='';
+  else if(cut&&c.step<2)$('#viewbar').innerHTML=`<button data-act="reset">轉回原來</button>`;
+  else{const q=S.pane==='ask'?curQ():null,z=S.qz.net,pul=(q&&z&&z.redo&&!z.redo.ok&&z.redo.hint>1)||(cut&&c.step===2&&c.hint>1);$('#viewbar').innerHTML=foldBar(S.nu,pul)}
   return}
  $('#shapebar').innerHTML=`<p class="note" style="margin:4px">${S.pane==='flat'?'點展開圖的面，看看它的面積。':'點立體圖形的面，看看它的面積，可以轉動來看。'}</p>`;
  $('#viewbar').innerHTML='<button data-act="reset">轉回原來</button>';}
@@ -595,7 +625,7 @@ function barsNetArea(){
 function tap(k){
  if(S.tab==='area'){const list=AR[S.pane],z=arZ(),st=list[z.i];if(!st||z.ans[z.i]!=null)return;if(k[0]!==(st.net?'n':'f'))return;
   if(arNeedOk(st,z)&&st.need!=='three')return;if(z.taps.indexOf(k)<0){z.taps.push(k);z.last=Date.now();z.hint=0}drawAll();return}
- if(S.tab==='net'){if(S.pane!=='cut')return;const c=S.cut;if(c.done||c.step>=CUTS.length||k[0]!=='e')return;const n=+k.slice(1),i=c.cuts.indexOf(n);if(i>=0)c.cuts.splice(i,1);else c.cuts.push(n);c.msg='';c.last=Date.now();c.hint=0;drawAll();return}
+ if(S.tab==='net'){if(S.pane!=='cut')return;const c=S.cut;if(c.step>1||c.phase==='fold'||k[0]!=='g')return;const n=+k.slice(1),i=c.cells.indexOf(n);if(i>=0)c.cells.splice(i,1);else c.cells.push(n);c.msg='';c.last=Date.now();c.hint=0;drawAll();return}
  if(S.pane==='find'){const fd=S.fd,st=FS[fd.i];
   if(!st){if(k[0]==='f'){const n=+k.slice(1);fd.sel=fd.sel===n?null:n;drawAll()}return}
   if(fd.ok||k[0]!==st.k)return;const i=fd.marked.indexOf(k);fd.msg='';if(i>=0)fd.marked.splice(i,1);else{fd.marked.push(k);fd.last=Date.now();fd.hint=0}drawAll();return}
@@ -623,14 +653,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='clear'){S.marked=[];S.note=''}
  else if(a==='rk'){S.rk=v;S.sel=null}
  else if(a==='nview'){S.nv=v;S.nu=0;S.rot=defRot()}
- else if(a==='nanim'){const to=+v,cutDone=S.pane==='cut'&&S.cut.done&&S.cut.step<CUTS.length;animTo(()=>cutDone?S.cut.u:S.nu,x=>{if(cutDone)S.cut.u=x;else S.nu=x},to,()=>{foldDone()});return}
+ else if(a==='nanim'){const to=+v,cutDone=S.tab==='net'&&S.pane==='cut'&&S.cut.step<2&&S.cut.phase==='fold';animTo(()=>cutDone?S.cut.u:S.nu,x=>{if(cutDone)S.cut.u=x;else S.nu=x},to,()=>{foldDone()});return}
  else if(a==='ntop'){S.rot={y:0,p:Math.PI/2-0.001}}
- else if(a==='ccheck'){const c=S.cut,t=cutTree(c.cuts);if(t.ok){c.done=true;c.u=1;c.msg='';c.hint=0;S.rot={y:NETROT.y,p:NETROT.p};drawAll();animTo(()=>c.u,x=>{c.u=x},0);return}
-  c.msg=t.conn<6?`剪太多了！${t.lost.map(f=>FACES[f].c+'面').join('、')}會掉下來。點一下剪過的紅色邊，可以把它黏回去。`:'還攤不平喔！還有面被黏得太緊，再多剪幾刀。'}
- else if(a==='cclear'){S.cut.cuts=[];S.cut.msg='';S.cut.last=Date.now()}
- else if(a==='cnext'){const c=S.cut;c.step++;c.cuts=[];c.done=false;c.msg='';c.hint=0;c.u=1;c.last=Date.now();S.nu=0;S.rot=c.step<CUTS.length?{y:DEF.rot.y,p:DEF.rot.p}:{y:NETROT.y,p:NETROT.p}}
- else if(a==='cagain'){const c=S.cut;c.cuts=[];c.done=false;c.msg='';c.hint=0;c.u=1;c.last=Date.now();S.rot={y:DEF.rot.y,p:DEF.rot.p}}
- else if(a==='crestart'){S.cut=JSON.parse(JSON.stringify(DEF.cut));S.cut.last=Date.now();S.rot={y:DEF.rot.y,p:DEF.rot.p}}
+ else if(a==='ccheck'){const c=S.cut,cells=cutCells();
+  if(cells.length!==6)c.msg=`正方體有 6 個面，要剪下 6 格喔（現在是 ${cells.length} 格）。`;
+  else if(!connected(cells))c.msg='剪下來的格子要邊和邊連在一起，不然會散開。';
+  else if(c.step===1&&c.prev.indexOf(canon(cells))>=0)c.msg='這個和剛剛剪的一樣（轉一轉或翻過來就一樣），換一個不一樣的試試看。';
+  else{c.msg='';c.phase='fold';c.ok=null;c.u=0;c.hint=0;S.rot={y:NETROT.y,p:NETROT.p};drawAll();
+   animTo(()=>c.u,x=>{c.u=x},1,()=>{const N=cutNet();c.ok=!N.overlap;if(c.ok&&c.prev.indexOf(canon(cutCells()))<0)c.prev.push(canon(cutCells()));drawAll()});return}}
+ else if(a==='cback'){const c=S.cut;c.phase='grid';c.ok=null;c.last=Date.now();c.hint=0}
+ else if(a==='cclear'){S.cut.cells=[];S.cut.msg='';S.cut.last=Date.now()}
+ else if(a==='cnext'){const c=S.cut;c.step++;c.cells=[];c.phase='grid';c.ok=null;c.msg='';c.hint=0;c.last=Date.now();S.nu=0;S.rot={y:NETROT.y,p:NETROT.p}}
+ else if(a==='ccand'){S.cut.cand=+v;S.nu=0}
+ else if(a==='cans'){const c=S.cut,x=+v;if(c.ans==null&&Object.keys(c.folded).length>=3&&c.tried.indexOf(x)<0){if(c.first==null)c.first=x;if(x===1)c.ans=x;else{c.tried.push(x);c.folded={};c.last=Date.now();c.hint=0;S.nu=0}}}
+ else if(a==='crestart'){S.cut=JSON.parse(JSON.stringify(DEF.cut));S.cut.last=Date.now();S.nu=0;S.rot={y:NETROT.y,p:NETROT.p}}
  else if(a==='gpick'){const st=b.dataset.s==='net'?S.cut:S.ar.sum;st.pick[b.dataset.i]=+v;st.chk=false}
  else if(a==='gcheck'){(b.dataset.s==='net'?S.cut:S.ar.sum).chk=true}
  else if(a==='aans'){const list=AR[S.pane],z=arZ(),st=list[z.i],c=+v;if(st&&z.ans[z.i]==null&&arNeedOk(st,z)&&z.tried.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;if(c===st.a)z.ans[z.i]=c;else{z.tried.push(c);z.taps=[];z.last=Date.now();z.hint=0}}}
@@ -656,16 +692,16 @@ st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
 st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.mv&&d.k)tap(d.k)});
 st.addEventListener('pointercancel',()=>{drag=null});
 
-function foldDone(){if(S.tab==='net'&&S.pane==='ask'){const z=S.qz.net,q=curQ();if(z&&z.redo&&!z.redo.ok&&q&&S.nu>=0.99){z.redo.ok=true;drawAll()}}}
-document.addEventListener('input',e=>{if(e.target.id!=='fold')return;const x=+e.target.value/100;if(S.tab==='net'&&S.pane==='cut'&&S.cut.done&&S.cut.step<CUTS.length)S.cut.u=x;else S.nu=x;drawStage();foldDone()});
+function foldDone(){if(S.tab==='net'&&S.pane==='cut'&&S.cut.step===2&&S.nu>=0.99&&!S.cut.folded[S.cut.cand]){S.cut.folded[S.cut.cand]=1;drawAll();return}if(S.tab==='net'&&S.pane==='ask'){const z=S.qz.net,q=curQ();if(z&&z.redo&&!z.redo.ok&&q&&S.nu>=0.99){z.redo.ok=true;drawAll()}}}
+document.addEventListener('input',e=>{if(e.target.id!=='fold')return;const x=+e.target.value/100;if(S.tab==='net'&&S.pane==='cut'&&S.cut.step<2&&S.cut.phase==='fold')S.cut.u=x;else S.nu=x;drawStage();foldDone()});
 setInterval(()=>{if(!S)return;const lv=o=>{if(!o.last)o.last=Date.now();const idle=(Date.now()-o.last)/1000,l=idle>=24?2:idle>=12?1:0;if(l!==(o.hint||0)){o.hint=l;drawAll()}};
- if(S.tab==='net'&&S.pane==='cut'){const c=S.cut;if(c.step<CUTS.length&&!c.done)lv(c);return}
+ if(S.tab==='net'&&S.pane==='cut'){const c=S.cut;if((c.step<2&&c.phase==='grid')||(c.step===2&&c.ans==null&&Object.keys(c.folded).length<3))lv(c);return}
  if(S.tab==='area'){const z=arZ(),st=AR[S.pane][z.i];if(st&&z.ans[z.i]==null&&!arNeedOk(st,z))lv(z);return}},1000);
 setInterval(()=>{if(S&&S.pane==='find'){const fd=S.fd;if(!FS[fd.i]||fd.ok)return;if(!fd.last)fd.last=Date.now();const idle=(Date.now()-fd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(fd.hint||0)){fd.hint=lv;drawAll()}return}
  if(!S||S.pane!=='ask')return;const z=S.qz[S.tab],rd=z&&z.redo;if(!rd||rd.ok||z.ans[z.i]!=null)return;
  if(!rd.last)rd.last=Date.now();const idle=(Date.now()-rd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(rd.hint||0)){rd.hint=lv;drawAll()}},1000);
 const H=window.claude&&window.claude.hot;
-const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
+const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';if(S.cut&&!S.cut.cells)S.cut=null;['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
 if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
 }
 </script>
