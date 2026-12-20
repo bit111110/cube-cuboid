@@ -601,7 +601,7 @@ ${z.hint&&!done?`<div class="hintbox"><b>提示：</b>形狀和大小都一樣�
 <div class="counter"><span>已經配好</span><b>${z.pr.length}</b><span>對</span></div>${lines}`;
  if(z.pr.length===3)out+=`<p class="ins">把 3 對加起來：${vals.join('＋')}＝？</p>`;
  out+=`<p class="qt">這個長方體的表面積是幾平方公分？</p><div class="ch">${['52','62','72'].map((c,i)=>{const w=z.pt.indexOf(i)>=0;return `<button data-act="pans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===1?'right':w?'wrong':''}">${c}</button>`}).join('')}</div>`;
- if(done)out+=`<div class="ok"><b>${z.first[z.i]===1?'答對了！':'這次答對了！'}</b>5×3×2＋2×3×2＋5×2×2＝30＋12＋20＝62 平方公分。三種算法，答案都是 62！</div><div class="row"><button class="pri" data-act="anext">完成</button></div>`;
+ if(done)out+=`<div class="ok"><b>${z.first[z.i]===1?'答對了！':'這次答對了！'}</b>5×3×2＋2×3×2＋5×2×2＝30＋12＋20＝62 平方公分。三種算法，答案都是 62！</div><div class="row"><button class="pri" data-act="anext">下一步：先加再 ×2</button></div>`;
  else if(z.pr.length<3)out+='<p class="note">3 對都配好以後，答案的按鈕就會打開。</p>';
  return out}
 function stagePair(z){pairFix(z);const N=NETS.band;let pul=null;
@@ -613,6 +613,38 @@ function tapPair(k,z){pairFix(z);if(k[0]!=='n'||z.ans[z.i]!=null)return;const n=
  if(z.pend===n){z.pend=null;return}
  const p=pairOf(z.pend);if(p.indexOf(n)>=0){z.pr.push([z.pend,n]);z.pend=null;z.last=Date.now();z.hint=0}
  else{const N=NETS.band;z.pmsg=`${N.faces[z.pend].lab}面和${N.faces[n].lab}面不一樣大喔，再找找看和${N.faces[z.pend].lab}面一樣大的面。`}}
+
+// 長方體：三個不一樣的面先加，再×2
+function thFix(z){if(!z.th)z.th=[];if(z.thx2==null)z.thx2=false;if(!z.tt)z.tt=[];return z}
+const thStuck=z=>{thFix(z);return z.th.length<3||!z.thx2};
+function panelThree(st,z){thFix(z);const N=NETS.band,ar=i=>N.faces[i].w*N.faces[i].h,done=z.ans[z.i]!=null,lock=done||!z.thx2;
+ const br=z.th.length?'（'+z.th.map(i=>`${N.faces[i].lab} ${ar(i)}`).join('＋')+'）':'（　　）';
+ let out=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div>
+<h2>換個方法算：先加再 ×2</h2><p class="note">還是剛剛那個長方體展開圖，顏色一樣的面一樣大。</p>
+<p class="ins">每一種顏色只選<b>一個</b>面，點一下放進括號裡。3 個都放好，再按「×2」。</p>
+${z.tt.length?'<div class="warn"><b>剛剛答錯了。</b>再選一次 3 個面，按「×2」，看清楚算式。</div>':''}${z.tmsg?`<div class="warn">${z.tmsg}</div>`:''}
+${z.hint&&!done?`<div class="hintbox"><b>提示：</b>${z.th.length<3?'藍色、黃色、綠色各選一個面。':'3 個面都選好了，按「×2」。'}${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}
+<div class="dz" style="justify-content:center">${br}${z.thx2?'<b>×2</b>':''}</div>`;
+ if(z.th.length===3&&!z.thx2)out+=`<div class="row" style="margin-top:8px"><button class="pri" data-act="thx2">×2</button><button data-act="thclear">重新選</button></div>`;
+ if(z.thx2){const s=z.th.reduce((a,i)=>a+ar(i),0);out+=`<p class="ins">括號裡先加：${z.th.map(ar).join('＋')}＝${s}，再乘以 2。</p>`}
+ out+=`<p class="qt">這個長方體的表面積是幾平方公分？</p><div class="ch">${['52','62','72'].map((c,i)=>{const w=z.tt.indexOf(i)>=0;return `<button data-act="thans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===1?'right':w?'wrong':''}">${c}</button>`}).join('')}</div>`;
+ if(done)out+=`<div class="ok"><b>${z.first[z.i]===1?'答對了！':'這次答對了！'}</b>（15＋6＋10）×2＝31×2＝62 平方公分。</div>
+<h3>四種算法比一比</h3><ol style="margin:4px 0 8px;padding-left:1.4em">
+<li>一個面一個面加：15＋15＋6＋6＋10＋10＝62</li>
+<li>側面合成大長方形：（5＋2＋5＋2）×3＋5×2×2＝62</li>
+<li>一樣大的配成一對：15×2＋6×2＋10×2＝62</li>
+<li>先加 3 個不一樣的面再×2：（15＋6＋10）×2＝62</li></ol>
+<p class="note">第 3 種和第 4 種其實一樣：每個面都算了兩次，只是先乘 2 還是先加起來。</p>
+<div class="row"><button class="pri" data-act="anext">完成</button></div>`;
+ else if(!z.thx2)out+='<p class="note">按了「×2」以後，答案的按鈕就會打開。</p>';
+ return out}
+function stageThree(z){thFix(z);const N=NETS.band;let pul=null;
+ if(z.hint>1&&!z.thx2){if(z.th.length<3){const used=z.th.map(i=>PAIRS.findIndex(p=>p.indexOf(i)>=0));const k=[0,1,2].find(k=>used.indexOf(k)<0);pul=PAIRS[k][0]}}
+ return renderNet(N,0,{fit:true,rot:TOPV,tap:true,pulse:pul,cls:i=>z.th.indexOf(i)>=0?'sel':'p'+PAIRS.findIndex(p=>p.indexOf(i)>=0),text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]}})}
+function tapThree(k,z){thFix(z);if(k[0]!=='n'||z.ans[z.i]!=null||z.thx2)return;const n=+k.slice(1);z.tmsg='';
+ const i=z.th.indexOf(n);if(i>=0){z.th.splice(i,1);return}
+ const pk=PAIRS.findIndex(p=>p.indexOf(n)>=0);if(z.th.some(x=>PAIRS.findIndex(p=>p.indexOf(x)>=0)===pk)){z.tmsg='這個顏色已經選過一個了，每種顏色只要選一個。';return}
+ if(z.th.length<3){z.th.push(n);z.last=Date.now();z.hint=0}}
 
 function panelCut(){const c=S.cut;
  if(c.step>=3)return gSum('net',NSUM,[[0],[1,2],[3],[4],[5]],c,'展開圖是把盒子沿著一些邊剪開、攤平的圖形。正方體的展開圖是 6 個連在一起、一樣大的正方形，而且有很多種；長方體展開圖中，相對的兩個面一樣大。','從括號裡選一個，全部選好再按「檢查」。不確定的話，可以按「看一看」再摺摺看。')+'<div class="row" style="margin-top:8px"><button data-act="crestart">從頭再剪一次</button></div>';
@@ -645,7 +677,8 @@ const AR={flat:[
  {net:'cube4',need:'all',unit:'公分',task:'這是邊長 4 公分的正方體的展開圖。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'6 個面的面積加起來，就是正方體的表面積。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
  {net:'band',need:'all',unit:'公分',task:'這是長方體的展開圖（長 5、寬 2、高 3 公分）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋6＋6＋10＋10＝62。相對的兩個面一樣大，也可以算（15＋6＋10）×2＝62。還有一種更快的算法，按「下一步：換個方法算」看看！',h:'還有面沒點到喔，6 個面都要點。'},
  {band:true,net:'band',need:'band',unit:'公分',c:[],a:0},
- {pair:true,net:'band',need:'pair',unit:'公分',c:[],a:1}],
+ {pair:true,net:'band',need:'pair',unit:'公分',c:[],a:1},
+ {three:true,net:'band',need:'three2',unit:'公分',c:[],a:1}],
  solid:[
  {d:[7,7,7],need:'one',unit:'公分',task:'這是邊長 7 公分的正方體。點一個面，看看它的面積。',q:'正方體的 6 個面一樣大。這個正方體的表面積是幾平方公分？',c:['49','294','343'],a:1,why:'7×7＝49，49×6＝294。正方體表面積＝邊長×邊長×6。',h:'在左邊的正方體上，點任何一個面都可以。'},
  {d:[5,2,3],need:'three',unit:'公分',task:'這是長 5、寬 3、高 2 公分的長方體。點上面、前面、右面各一個面，看看它們的面積。',q:'相對的兩個面一樣大。這個長方體的表面積是幾平方公分？',c:['31','62','60'],a:1,why:'上面 15、前面 10、右面 6，（15＋10＋6）×2＝62 平方公分。',h:'要點三個不同方向的面：上面、前面、右面。'},
@@ -665,7 +698,7 @@ ${full?`<div class="ok">${st.net==='cube4'?'6 個 16 加起來，也就是 16×6
 function panelArea(){const list=AR[S.pane],z=arZ();
  if(S.pane==='solid'&&z.i>=list.length)return gSum('area',ASUM,[[0],[1],[2],[3,4]],S.ar.sum,'表面積就是所有面的面積總和，也就是展開圖的面積。正方體表面積＝邊長×邊長×6；長方體表面積＝（上面＋前面＋右面）×2。')+'<div class="row" style="margin-top:8px"><button data-act="arestart">從頭再做一次</button></div>';
  if(z.i>=list.length)return `<div class="ok"><b>平面算完成了！</b>展開圖 6 個面的面積加起來，就是表面積。接著按「立體算」，在立體圖形上算算看。</div><div class="row"><button class="pri" data-act="pane" data-v="solid">去立體算</button><button data-act="arestart">再做一次</button></div>`;
- const st=list[z.i];if(st.band)return panelBand(st,z);if(st.pair)return panelPair(st,z);
+ const st=list[z.i];if(st.band)return panelBand(st,z);if(st.pair)return panelPair(st,z);if(st.three)return panelThree(st,z);
  const ok=arNeedOk(st,z),an=z.ans[z.i],done=an!=null,lock=done||!ok;
  let box='';
  if(done)box=`<div class="ok"><b>${z.first[z.i]===st.a?'答對了！':'這次答對了！'}</b> ${st.why}</div><div class="row"><button class="pri" data-act="anext">${z.i===list.length-1?(S.pane==='solid'?'做總結':'完成'):list[z.i+1].band?'下一步：換個方法算':'下一題'}</button></div>`;
@@ -687,6 +720,7 @@ function stageNetArea(){const sv=$('#stage');
  if(S.pane==='solid'&&z.i>=list.length){sv.innerHTML=render({d:[5,2,3],rot:S.rot,mode:'static',hidden:true,labels:false});return}
  if(st&&st.band&&z.i<list.length){sv.innerHTML=stageBand(z);return}
  if(st&&st.pair&&z.i<list.length){sv.innerHTML=stagePair(z);return}
+ if(st&&st.three&&z.i<list.length){sv.innerHTML=stageThree(z);return}
  const miss=z.hint>1?arMissing(st,z)[0]:null;
  if(st.net){const N=NETS[st.net];sv.innerHTML=renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>z.add.indexOf('n'+i)>=0?'added':z.taps.indexOf('n'+i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return z.taps.indexOf('n'+i)>=0?[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]:[f.lab,f.w+'×'+f.h]}});return}
  sv.innerHTML=render({d:st.d,rot:S.rot,mode:'redo',kind:'f',marked:z.taps,noNum:true,hidden:true,labels:false,dimLab:true,faceText:j=>{if(z.taps.indexOf('f'+j)<0)return null;const wh=faceWH(j,st.d);return wh[0]+'×'+wh[1]+'＝'+wh[0]*wh[1]},hint:miss!=null?'f'+miss:null});}
@@ -703,7 +737,7 @@ function barsNetArea(){
  $('#viewbar').innerHTML=S.pane==='flat'?'':'<button data-act="reset">轉回原來</button>';}
 
 function tap(k){
- if(S.tab==='area'){const list=AR[S.pane],z=arZ(),st=list[z.i];if(!st||z.ans[z.i]!=null)return;if(st.band){tapBand(k,z);drawAll();return}if(st.pair){tapPair(k,z);drawAll();return}if(k[0]!==(st.net?'n':'f'))return;
+ if(S.tab==='area'){const list=AR[S.pane],z=arZ(),st=list[z.i];if(!st||z.ans[z.i]!=null)return;if(st.band){tapBand(k,z);drawAll();return}if(st.pair){tapPair(k,z);drawAll();return}if(st.three){tapThree(k,z);drawAll();return}if(k[0]!==(st.net?'n':'f'))return;
   if(arNeedOk(st,z)&&st.need!=='three')return;if(z.taps.indexOf(k)<0){z.taps.push(k);z.last=Date.now();z.hint=0}else if(st.net&&z.add.indexOf(k)<0){z.add.push(k);z.last=Date.now();z.hint=0}drawAll();return}
  if(S.tab==='net'){if(S.pane!=='cut')return;const c=S.cut;if(c.step>1||c.phase==='fold'||k[0]!=='g')return;const n=+k.slice(1),i=c.cells.indexOf(n);if(i>=0)c.cells.splice(i,1);else c.cells.push(n);c.msg='';c.last=Date.now();c.hint=0;drawAll();return}
  if(S.pane==='find'){const fd=S.fd,st=FS[fd.i];
@@ -754,8 +788,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='bans'){const z=bandFix(arZ()),q=Math.min(z.bq,1),c=+v,A=[1,1];if(z.bans[1]==null&&z.bt[q].indexOf(c)<0&&!(q===1&&z.bend.length<2)){if(z.bfirst[q]==null)z.bfirst[q]=c;
   if(c===A[q]){z.bans[q]=c;if(q===0)z.bq=1;else z.ans[z.i]=1;z.last=Date.now();z.hint=0}else{z.bt[q].push(c);z.last=Date.now();z.hint=0;if(q===0){z.merged=false;z.bsel=[]}else z.bend=[]}}}
  else if(a==='pans'){const z=pairFix(arZ()),c=+v;if(z.ans[z.i]==null&&z.pr.length===3&&z.pt.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;if(c===1)z.ans[z.i]=c;else{z.pt.push(c);z.pr=[];z.pend=null;z.last=Date.now();z.hint=0}}}
+ else if(a==='thx2'){const z=thFix(arZ());if(z.th.length===3){z.thx2=true;z.last=Date.now();z.hint=0}}
+ else if(a==='thclear'){const z=thFix(arZ());z.th=[];z.tmsg=''}
+ else if(a==='thans'){const z=thFix(arZ()),c=+v;if(z.ans[z.i]==null&&z.thx2&&z.tt.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;if(c===1)z.ans[z.i]=c;else{z.tt.push(c);z.th=[];z.thx2=false;z.last=Date.now();z.hint=0}}}
  else if(a==='arem'){const z=arZ(),i=z.add.indexOf(v);if(i>=0&&z.ans[z.i]==null)z.add.splice(i,1)}
- else if(a==='anext'){const z=arZ();z.i++;z.taps=[];z.add=[];['bsel','bend','bt','bans','bfirst','bq','merged','bmsg','pr','pend','pt','pmsg'].forEach(k=>{delete z[k]});z.tried=[];z.last=Date.now();z.hint=0;S.rot=defRot()}
+ else if(a==='anext'){const z=arZ();z.i++;z.taps=[];z.add=[];['bsel','bend','bt','bans','bfirst','bq','merged','bmsg','pr','pend','pt','pmsg','th','thx2','tt','tmsg'].forEach(k=>{delete z[k]});z.tried=[];z.last=Date.now();z.hint=0;S.rot=defRot()}
  else if(a==='arestart'){S.ar=JSON.parse(JSON.stringify(DEF.ar));S.pane='flat';S.rot=defRot()}
  else if(a==='fcheck'){const fd=S.fd,st=FS[fd.i];if(st&&!fd.ok){const keys=fsKeys(st),bad=fd.marked.filter(k=>keys.indexOf(k)<0),miss=keys.filter(k=>fd.marked.indexOf(k)<0);
   if(!bad.length&&!miss.length){fd.ok=true;fd.hint=0}else{const w=st.k==='f'?'面':'邊';fd.msg=(bad.length?`你點的${w}裡，有 ${bad.length} 個不對（${bad.map(kName).join('、')}），再點一次可以取消。`:'')+(miss.length?`還有沒找到的${w}，轉一轉再找找看。`:'')}}}
@@ -790,7 +827,7 @@ function foldDone(){if(S.tab==='net'&&S.pane==='cut'&&S.cut.step===2&&S.nu>=0.99
 document.addEventListener('input',e=>{if(e.target.id!=='fold')return;const x=+e.target.value/100;if(S.tab==='net'&&S.pane==='cut'&&S.cut.step<2&&S.cut.phase==='fold')S.cut.u=x;else S.nu=x;drawStage();foldDone()});
 setInterval(()=>{if(!S)return;const lv=o=>{if(!o.last)o.last=Date.now();const idle=(Date.now()-o.last)/1000,l=idle>=24?2:idle>=12?1:0;if(l!==(o.hint||0)){o.hint=l;drawAll()}};
  if(S.tab==='net'&&S.pane==='cut'){const c=S.cut;if((c.step<2&&c.phase==='grid')||(c.step===2&&c.ans==null&&Object.keys(c.folded).length<3))lv(c);return}
- if(S.tab==='area'){const z=arZ(),st=AR[S.pane][z.i];if(st&&z.ans[z.i]==null&&(st.band?bandStuck(z):st.pair?pairStuck(z):!arNeedOk(st,z)))lv(z);return}},1000);
+ if(S.tab==='area'){const z=arZ(),st=AR[S.pane][z.i];if(st&&z.ans[z.i]==null&&(st.band?bandStuck(z):st.pair?pairStuck(z):st.three?thStuck(z):!arNeedOk(st,z)))lv(z);return}},1000);
 setInterval(()=>{if(S&&S.pane==='find'){const fd=S.fd;if(!FS[fd.i]||fd.ok)return;if(!fd.last)fd.last=Date.now();const idle=(Date.now()-fd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(fd.hint||0)){fd.hint=lv;drawAll()}return}
  if(!S||S.pane!=='ask')return;const z=S.qz[S.tab],rd=z&&z.redo;if(!rd||rd.ok||z.ans[z.i]!=null)return;
  if(!rd.last)rd.last=Date.now();const idle=(Date.now()-rd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(rd.hint||0)){rd.hint=lv;drawAll()}},1000);
