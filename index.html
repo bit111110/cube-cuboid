@@ -102,7 +102,8 @@ td.q{color:var(--mute)}
 .nf.p0{fill:#bcd2ff}.nf.p1{fill:#ffe08a}.nf.p2{fill:#b9ecd0}
 :root[data-theme=dark] .nf.p0{fill:#3a5aa8}:root[data-theme=dark] .nf.p1{fill:#8a6d1c}:root[data-theme=dark] .nf.p2{fill:#2c7553}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nf.p0{fill:#3a5aa8}:root:not([data-theme=light]) .nf.p1{fill:#8a6d1c}:root:not([data-theme=light]) .nf.p2{fill:#2c7553}}
-.nf.mk{fill:var(--sun)}
+.nf.mk{fill:var(--sun)}.nf.hl{fill:#fff176;fill-opacity:.9;stroke:#e0a800;stroke-width:4}
+mark{background:linear-gradient(transparent 30%,#fff176 30%);color:inherit;padding:0 2px;border-radius:3px}
 .dl{stroke:#1f4fd8;stroke-width:2}.dl.big{stroke-width:2.5}.dx{stroke:#1f4fd8;stroke-width:1;stroke-dasharray:3 3}
 .dt{font:700 15px "Noto Sans TC",sans-serif;fill:#1f4fd8;text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:4;paint-order:stroke}.dt.big{font-size:17px}.nf.added{fill:var(--line);fill-opacity:.6}
 .dz{min-height:64px;border:3px dashed var(--band);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);font-size:20px}
@@ -586,7 +587,7 @@ ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，
 <div class="row"><button class="pri" data-act="bmerge" ${n<4?'disabled':''}>把 4 個面合成一個大長方形</button></div>`}
  const q=z.bq,done=z.bans[1]!=null;
  let out=head+`<div class="ok">4 個面的高都是 3 公分，接在一起就變成一個<b>大長方形</b>。<br>看左邊下面的標示線：4 段 5、2、5、2 公分接起來，就是大長方形的長 14 公分，剛好是繞底面一圈的長度；右邊的標示線是高 3 公分。</div>`;
- const Q=[{q:'大長方形的面積是幾平方公分？',c:['30','42','56'],a:1},{q:'再加上上、下兩個長方形（乙、丁），表面積是幾平方公分？',c:['52','62','72'],a:1}];
+ const Q=[{q:'<mark>只算中間的大長方形</mark>：它的面積是幾平方公分？（上、下兩塊先不用算）',c:['30','42','56'],a:1},{q:'再加上上、下兩個長方形（乙、丁），表面積是幾平方公分？',c:['52','62','72'],a:1}];
  const qq=Q[Math.min(q,1)],lock=done||(q===1&&z.bend.length<2),tr=z.bt[Math.min(q,1)];
  if(q===1)out+=`<p class="note">大長方形：（5＋2＋5＋2）×3＝42 平方公分 ✓</p>`;
  if(q===1&&!done)out+=`<p class="ins">先點左邊上、下兩個長方形（乙、丁），看看它們的面積。</p>${z.hint?`<div class="hintbox"><b>提示：</b>上面和下面的長方形都是 5×2。${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}`;
@@ -599,7 +600,7 @@ const BDIMS=(merged)=>{const seg=[[0,5,'5'],[5,7,'2'],[7,12,'5'],[12,14,'2']].ma
 function stageBand(z){bandFix(z);
  if(!z.merged){const N=NETS.band,miss=z.hint>1?BSIDE.find(i=>z.bsel.indexOf(i)<0):null;return renderNet(N,0,{fit:300,shift:[-26,-34],dims:BDIMS(false),rot:TOPV,tap:true,cls:i=>z.bsel.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h]}})}
  const N=NETS.bandM,miss=z.hint>1&&z.bq===1?[1,2].find(i=>z.bend.indexOf(i)<0):null;
- return renderNet(N,0,{fit:300,shift:[-26,-34],dims:BDIMS(true),rot:TOPV,tap:true,cls:i=>i===0?'p0':z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','14×3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
+ return renderNet(N,0,{fit:300,shift:[-26,-34],dims:BDIMS(true),rot:TOPV,tap:true,cls:i=>i===0?(z.bq===0?'hl':'p0'):z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','14×3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
 function tapBand(k,z){bandFix(z);if(k[0]!=='n'||z.bans[1]!=null)return;const n=+k.slice(1);
  if(!z.merged){z.bmsg='';if(BSIDE.indexOf(n)<0){z.bmsg='這個面不在中間那一排，它的形狀和另外 4 個不一樣喔。'}else if(z.bsel.indexOf(n)<0){z.bsel.push(n);z.last=Date.now();z.hint=0}return}
  if(z.bq===1&&n>0&&z.bend.indexOf(n)<0){z.bend.push(n);z.last=Date.now();z.hint=0}}
