@@ -557,7 +557,7 @@ NETS.bandM=rectNet([[0,2,14,3],[0,0,5,2],[0,5,5,2]],0);
 const BSIDE=[0,1,2,3];
 function bandFix(z){['bsel','bend'].forEach(k=>{if(!z[k])z[k]=[]});if(!z.bt)z.bt=[[],[]];if(!z.bans)z.bans=[null,null];if(!z.bfirst)z.bfirst=[null,null];if(z.bq==null)z.bq=0;if(z.merged==null)z.merged=false;return z}
 const bandStuck=z=>{bandFix(z);return !z.merged&&z.bsel.length<4||z.merged&&z.bq===1&&z.bend.length<2};
-function panelBand(st,z){bandFix(z);const head=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div><h2>另一種算法：合起來算</h2>`;
+function panelBand(st,z){bandFix(z);const head=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div><h2>換個方法算：中間 4 個面合起來</h2><p class="note">還是剛剛那個長方體展開圖。</p>`;
  if(!z.merged){const n=z.bsel.length;
   return head+`<p class="ins">這個長方體長 5、寬 2、高 3 公分。看看左邊中間排成一排的 4 個面（甲、丙、己、戊）：它們的<b>高</b>是不是都一樣？</p>
 <p class="ins">把這 4 個面一個一個點出來。</p>
@@ -612,7 +612,7 @@ function panelNetDo(){const k=S.nv,N=NETS[k];
 // 表面積
 const AR={flat:[
  {net:'cube4',need:'all',unit:'公分',task:'這是邊長 4 公分的正方體的展開圖。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'6 個面的面積加起來，就是正方體的表面積。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
- {net:'box',need:'all',unit:'公分',task:'這是長方體的展開圖（長 5、寬 3、高 2 公分）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋10＋10＋6＋6＝62。相對的兩個面一樣大，也可以算（15＋10＋6）×2＝62。',h:'還有面沒點到喔，6 個面都要點。'},
+ {net:'band',need:'all',unit:'公分',task:'這是長方體的展開圖（長 5、寬 2、高 3 公分）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋6＋6＋10＋10＝62。相對的兩個面一樣大，也可以算（15＋6＋10）×2＝62。還有一種更快的算法，按「下一步：換個方法算」看看！',h:'還有面沒點到喔，6 個面都要點。'},
  {band:true,net:'band',need:'band',unit:'公分',c:[],a:0}],
  solid:[
  {d:[7,7,7],need:'one',unit:'公分',task:'這是邊長 7 公分的正方體。點一個面，看看它的面積。',q:'正方體的 6 個面一樣大。這個正方體的表面積是幾平方公分？',c:['49','294','343'],a:1,why:'7×7＝49，49×6＝294。正方體表面積＝邊長×邊長×6。',h:'在左邊的正方體上，點任何一個面都可以。'},
@@ -629,14 +629,14 @@ function dropZone(st,z){const N=NETS[st.net],ar=k=>{const f=N.faces[+k.slice(1)]
  const full=z.add.length===6;
  return `<h3>加法區</h3><p class="note" style="margin:0 0 4px">${z.taps.length<6?'先把 6 個面都點一次，再把每個面拖到這裡。':'用手指按住左邊黃色的面，拖到這個框裡放開。放錯可以點一下拿回去。'}</p>
 <div id="dropzone" class="dz">${ch||'<span class="note">把面拖到這裡</span>'}${full?`<b>＝ ${tot}</b>`:''}</div>
-${full?`<div class="ok">${st.net==='cube4'?'6 個 16 加起來，也就是 16×6＝96。':'相對的兩個面一樣大：（15＋10＋6）×2＝62。'}</div>`:`<p class="note">已經放進 ${z.add.length} 個面，還差 ${6-z.add.length} 個。</p>`}`}
+${full?`<div class="ok">${st.net==='cube4'?'6 個 16 加起來，也就是 16×6＝96。':'相對的兩個面一樣大：（15＋6＋10）×2＝62。'}</div>`:`<p class="note">已經放進 ${z.add.length} 個面，還差 ${6-z.add.length} 個。</p>`}`}
 function panelArea(){const list=AR[S.pane],z=arZ();
  if(S.pane==='solid'&&z.i>=list.length)return gSum('area',ASUM,[[0],[1],[2],[3,4]],S.ar.sum,'表面積就是所有面的面積總和，也就是展開圖的面積。正方體表面積＝邊長×邊長×6；長方體表面積＝（上面＋前面＋右面）×2。')+'<div class="row" style="margin-top:8px"><button data-act="arestart">從頭再做一次</button></div>';
  if(z.i>=list.length)return `<div class="ok"><b>平面算完成了！</b>展開圖 6 個面的面積加起來，就是表面積。接著按「立體算」，在立體圖形上算算看。</div><div class="row"><button class="pri" data-act="pane" data-v="solid">去立體算</button><button data-act="arestart">再做一次</button></div>`;
  const st=list[z.i];if(st.band)return panelBand(st,z);
  const ok=arNeedOk(st,z),an=z.ans[z.i],done=an!=null,lock=done||!ok;
  let box='';
- if(done)box=`<div class="ok"><b>${z.first[z.i]===st.a?'答對了！':'這次答對了！'}</b> ${st.why}</div><div class="row"><button class="pri" data-act="anext">${z.i===list.length-1?(S.pane==='solid'?'做總結':'完成'):'下一題'}</button></div>`;
+ if(done)box=`<div class="ok"><b>${z.first[z.i]===st.a?'答對了！':'這次答對了！'}</b> ${st.why}</div><div class="row"><button class="pri" data-act="anext">${z.i===list.length-1?(S.pane==='solid'?'做總結':'完成'):list[z.i+1].band?'下一步：換個方法算':'下一題'}</button></div>`;
  else if(!ok)box=`${z.tried.length?`<div class="warn"><b>「${st.c[z.tried[z.tried.length-1]]}」不對喔。</b>回到左邊，${st.need==='all'?'把 6 個面再點一次'+(st.net?'、再拖到加法區':''):'再點一點'}，看看每個面的面積，再回答一次。</div>`:''}<div class="counter"><span>已經點了</span><b>${z.taps.length}</b><span>個面</span></div>${z.hint?`<div class="hintbox"><b>提示：</b>${st.net&&z.taps.length===6?'把左邊黃色的面，用手指按住，拖到右邊的「加法區」放開。':st.h}${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}<p class="note">點完以後，答案的按鈕就會打開。</p>`;
  else if(z.tried.length)box='<div class="ok"><b>點完了！</b>看看左邊每個面的面積，再回答一次。</div>';
  return `<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${list.length} 題${S.pane==='solid'?'（最後還有總結）':''}</p><div class="prog"><i style="width:${(z.i/list.length*100).toFixed(1)}%"></i></div>
