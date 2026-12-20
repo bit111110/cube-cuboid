@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正方體和長方體</title>
+<meta name="claude:search" content="給國小五年級學生在平板上操作的立體圖形教學網頁。學生用手指轉動正方體和長方體，點一點數出頂點、邊、面的個數，再點選一個面或一個邊，看出哪些互相平行、哪些互相垂直，也可以自己找出平行和垂直的面和邊並完成總結，每一部分的右邊都能切換成答題，左邊的圖形可以一邊轉一邊作答；答錯時要回到圖形上動手點數，做完才能再答一次。像一個可以轉動的透視圖積木。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#141a2e;--mute:#565e76;--panel:#f1f4fb;--line:#d3daec;--face:#cddbff;--fh:#cddbff;--edge:#1b2240;--band:#1f4fd8;--sun:#ffc928;--coral:#f0462a;--sel:#ffb000;--par:#2f6bff;--perp:#12a065;--okbg:#e6f7ee;--warnbg:#fff1e8;--btn:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1426;--ink:#eef1fa;--mute:#a7aec5;--panel:#182040;--line:#2c3760;--face:#33467f;--fh:#33467f;--edge:#e6ebff;--band:#1a3fae;--okbg:#123a2a;--warnbg:#3a2416;--btn:#1d2650}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1426;--ink:#eef1fa;--mute:#a7aec5;--panel:#182040;--line:#2c3760;--face:#33467f;--fh:#33467f;--edge:#e6ebff;--band:#1a3fae;--okbg:#123a2a;--warnbg:#3a2416;--btn:#1d2650}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--band);color:#fff;padding:22px 16px 18px}
+header div,nav,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:900}
+header p{margin:0;font-size:17px;opacity:.95}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
+nav button{flex:1 1 180px}
+button{font:inherit;font-size:18px;font-weight:700;min-height:48px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button[aria-pressed=true],button.on{background:var(--band);border-color:var(--band);color:#fff}
+button.pri{background:var(--sun);border-color:var(--sun);color:#141a2e}
+button:disabled{opacity:1;cursor:default}
+main{padding:16px}
+.wrap{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.stage{background:var(--panel);border-radius:22px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{flex:1 1 auto}
+.dims{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.dim{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:14px;padding:4px 6px}
+.dim b{width:1.6em;text-align:center;font-size:20px}
+.dim button{min-width:44px;min-height:44px;padding:0}
+.dim span{padding-left:4px}
+#stage *:not([data-k]){pointer-events:none}
+#stage{display:block;width:100%;height:auto;max-height:66vh;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.hint{margin:0;text-align:center;color:var(--mute);font-size:15px}
+.panel{background:var(--panel);border-radius:22px;padding:16px 18px}
+.panel h2{margin:0 0 10px;font-size:26px;line-height:1.2}
+.panel h3{margin:18px 0 6px;font-size:19px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1}
+.ins{margin:6px 0 10px}
+.counter{display:flex;align-items:baseline;gap:10px;font-size:20px;margin:6px 0 10px}
+.counter b{font-size:56px;line-height:1;color:var(--coral)}
+.ok{background:var(--okbg);border-radius:14px;padding:10px 14px;margin:10px 0}
+.warn{background:var(--warnbg);border-radius:14px;padding:10px 14px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 140px}
+table{border-collapse:collapse;width:100%;background:var(--bg);border-radius:12px;overflow:hidden;font-size:18px}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+td.q{color:var(--mute)}
+.chip{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:6px}
+.c-sel{background:var(--sel)}.c-par{background:var(--par)}.c-perp{background:var(--perp)}
+.rel p{margin:8px 0}
+.note{font-size:16px;color:var(--mute)}
+.life{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px}
+.life div{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:16px}
+/* quiz */
+.quiz{max-width:820px;margin:0 auto;background:var(--panel);border-radius:22px;padding:18px}
+.prog{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--sun)}
+.qt{font-size:23px;font-weight:700;margin:4px 0 12px;line-height:1.45}
+.qpic{display:block;width:min(100%,340px);margin:0 auto 8px;background:var(--bg);border-radius:16px}
+.ch{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ch button{font-size:21px;min-height:60px}
+.ch button.right{background:var(--okbg);border-color:var(--perp)}
+.ch button.wrong{background:var(--warnbg);border-color:var(--coral)}
+.score{font-size:30px;font-weight:900;margin:0 0 10px}
+.res{list-style:none;padding:0;margin:0 0 14px}
+.res li{padding:8px 0;border-bottom:1px solid var(--line)}
+.res b{display:inline-block;width:2.2em}
+/* svg */
+.fc{fill:var(--face);fill-opacity:.72;stroke:none}
+.fh{fill-opacity:.28;stroke:none}
+.mk{fill:var(--sun);fill-opacity:.9}
+.fh.mk{fill-opacity:.35}
+.sel{fill:var(--sel);fill-opacity:.85}.par{fill:var(--par);fill-opacity:.7}.perp{fill:var(--perp);fill-opacity:.6}
+.fh.sel{fill-opacity:.35}.fh.par{fill-opacity:.4}.fh.perp{fill-opacity:.3}
+.ev{stroke:var(--edge);stroke-width:3;stroke-linecap:round}
+.eh{stroke:var(--edge);stroke-width:2.2;stroke-dasharray:7 6;opacity:.75}
+.em{stroke:var(--coral);stroke-width:6}
+.eh.em{stroke-width:4.5;opacity:1}
+.es{stroke:var(--sel);stroke-width:8}.ep{stroke:var(--par);stroke-width:7}.eq{stroke:var(--perp);stroke-width:7}
+.eh.es,.eh.ep,.eh.eq{stroke-width:5;opacity:1}
+.g0{stroke:#f0462a;stroke-width:6}.g1{stroke:#2f6bff;stroke-width:6}.g2{stroke:#d99a00;stroke-width:6}
+.eh.g0,.eh.g1,.eh.g2{stroke-width:4.5;opacity:1}
+.ra{fill:none;stroke:var(--coral);stroke-width:2.5}
+.rah{opacity:.45;stroke-dasharray:3 3}
+.vv{fill:var(--edge)}.vh{fill:var(--bg);stroke:var(--edge);stroke-width:2;opacity:.8}
+.vm{fill:var(--coral)}
+.nt{font:700 14px "Noto Sans TC",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.nb{fill:var(--coral)}
+.lb{font:700 18px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:5;paint-order:stroke}
+.lf{font:900 22px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:5;paint-order:stroke}
+.lfh{opacity:.55}
+.hit{stroke:transparent;fill:transparent;stroke-width:24;pointer-events:all}
+@keyframes pz{from{stroke-opacity:1;stroke-width:10}to{stroke-opacity:.25;stroke-width:4}}
+.pz{fill:none;stroke:#ffb000;stroke-width:8;stroke-linecap:round;animation:pz .7s ease-in-out infinite alternate}
+.hintbox{background:#fff6d6;color:#141a2e;border-radius:14px;padding:8px 12px;margin:8px 0;border:2px solid var(--sun)}
+@media(prefers-reduced-motion:reduce){.pz{animation:none}*{transition:none!important}}
+html,body{height:100%}
+.top{background:var(--band);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.top h1{font-size:clamp(22px,2.6vw,30px);margin:0;white-space:nowrap}
+#tabs{display:flex;gap:8px;flex:1 1 320px;padding:0;margin:0;max-width:none}
+#tabs button{flex:1 1 0;min-height:44px;border-color:rgba(255,255,255,.55);background:transparent;color:#fff}
+#tabs button[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
+main{padding:10px 12px;max-width:1500px}
+.stage{display:flex;flex-direction:column;padding:10px}
+.panel{font-size:16px;padding:12px 16px}
+.panel h2{font-size:22px;margin:4px 0 6px}
+.panel h3{margin:10px 0 4px;font-size:17px}
+.counter{font-size:18px;margin:4px 0 6px}.counter b{font-size:44px}
+.ok,.warn{padding:8px 12px;margin:8px 0}
+table{font-size:16px}th,td{padding:5px}
+.pane{display:flex;gap:6px;margin-bottom:8px}.pane button{flex:1;padding:8px 6px}
+.sum p{margin:10px 0;line-height:2.1}
+.sum button{min-height:44px;padding:4px 12px;margin:0 2px;font-size:17px}
+.sum button.bad{background:var(--warnbg);border-color:var(--coral)}
+.sum button.good{background:var(--okbg);border-color:var(--perp)}
+.ch button{font-size:20px;min-height:54px}
+.qt{font-size:21px;margin:4px 0 10px}
+#stage{flex:1 1 auto}
+@media(min-width:760px){
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ main{flex:1 1 0;min-height:0;width:100%}
+ .wrap{height:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+ .stage{min-height:0;height:100%}
+ #stage{flex:1 1 0;min-height:0;max-height:none;height:100%;margin:4px auto}
+ .panel{min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain}
+}
+</style>
+</head>
+<body>
+<div class="top"><h1>正方體和長方體</h1>
+<nav id="tabs"><button data-act="tab" data-v="count">① 數一數：頂點、邊、面</button><button data-act="tab" data-v="rel">② 平行和垂直</button></nav></div>
+<main>
+<section class="wrap" id="lab">
+<div class="stage">
+<div class="bar" id="shapebar"></div>
+<div id="dims"></div>
+<svg id="stage" viewBox="0 0 400 400" role="img" aria-label="可以轉動的立體圖形"></svg>
+<p class="hint" id="hint">用手指在圖上拖曳，就可以轉動立體圖形。</p>
+<div class="bar" id="viewbar" style="margin-top:6px"></div>
+</div>
+<aside class="panel" id="panel"></aside>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+// 頂點編號 i = x + 2y + 4z（x 右、y 上、z 前）。上面 A 左後、D 右後、B 左前、C 右前；下面 E、H、F、G 在它們正下方。
+const NM=['E','H','A','D','F','G','B','C'];
+const FACES=[
+ {v:[2,6,7,3],n:[0,1,0],c:'乙'},
+ {v:[0,4,5,1],n:[0,-1,0],c:'丁'},
+ {v:[6,7,5,4],n:[0,0,1],c:'甲'},
+ {v:[2,3,1,0],n:[0,0,-1],c:'己'},
+ {v:[2,6,4,0],n:[-1,0,0],c:'戊'},
+ {v:[7,5,1,3],n:[1,0,0],c:'丙'}];
+FACES.forEach(f=>{f.nm='面'+f.v.map(i=>NM[i]).join('')});
+const EDGES=[];
+for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b))EDGES.push({a:a,b:a|b,axis:b===1?0:b===2?1:2});
+EDGES.forEach(e=>{e.f=[];FACES.forEach((f,j)=>{if(f.v.indexOf(e.a)>=0&&f.v.indexOf(e.b)>=0)e.f.push(j)});e.nm=[NM[e.a],NM[e.b]].sort().join('')});
+const VF=[0,1,2,3,4,5,6,7].map(i=>FACES.map((f,j)=>f.v.indexOf(i)>=0?j:-1).filter(j=>j>=0));
+const opp=i=>FACES.findIndex(f=>f.n.every((c,k)=>c===-FACES[i].n[k]));
+const share=(e,k)=>{const x=EDGES[e],y=EDGES[k];return x.a===y.a||x.a===y.b||x.b===y.a||x.b===y.b};
+const KIND={v:{t:'頂點',n:8},e:{t:'邊',n:12},f:{t:'面',n:6}};
+const SH={cube:'正方體',cuboid:'長方體'};
+const INS={v:'點一下每一個頂點做記號。被擋住的頂點，可以點虛線上的圓圈，或把圖形轉過來再點。',e:'點一下每一個邊做記號，數過的邊會變紅色。虛線是看不到的邊，也要數喔。',f:'點一下每一個面做記號。背面和底下的面點不到，要把圖形轉過來才點得到。'};
+const DEF={tab:'count',shape:'cube',dims:[5,2,3],rot:{y:-0.6,p:0.45},labels:true,hidden:true,kind:'v',marked:[],note:'',done:{cube:{},cuboid:{}},rk:'f',sel:null,pane:'do',qz:{count:{i:0,ans:[],first:[],tried:[],redo:null},rel:{i:0,ans:[],first:[],tried:[],redo:null}},fd:{i:0,marked:[],ok:false,msg:'',last:0,hint:0,sel:null,pick:{},chk:false}};
+let S;
+const dimsOf=sh=>sh==='cube'?[3,3,3]:S.dims.slice();
+
+function geo(d,rot){
+ const R=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])/2,s=158/R,c1=Math.cos(rot.y),s1=Math.sin(rot.y),c2=Math.cos(rot.p),s2=Math.sin(rot.p);
+ const tf=(x,y,z)=>{const x1=x*c1+z*s1,z1=-x*s1+z*c1;return[x1,y*c2-z1*s2,y*s2+z1*c2]};
+ const P=(x,y,z)=>{const t=tf(x,y,z);return{x:200+t[0]*s,y:200-t[1]*s}};
+ const W=[0,1,2,3,4,5,6,7].map(i=>[(i&1?.5:-.5)*d[0],(i&2?.5:-.5)*d[1],(i&4?.5:-.5)*d[2]]);
+ return{W:W,V:W.map(w=>P(w[0],w[1],w[2])),P:P,vis:FACES.map(f=>tf(f.n[0],f.n[1],f.n[2])[2]>1e-4)};
+}
+const f1=n=>n.toFixed(1);
+const lineXY=(a,b)=>`x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}"`;
+
+// o: {d, rot, mode:'count'|'rel'|'static', kind, marked, hidden, labels, rk, sel, hlF, hlE, faceLabels, groups}
+function render(o){
+ const g=geo(o.d,o.rot),V=g.V,mk=o.marked||[];
+ const pts=f=>f.v.map(i=>f1(V[i].x)+','+f1(V[i].y)).join(' ');
+ const cen=f=>{let x=0,y=0;f.v.forEach(i=>{x+=V[i].x;y+=V[i].y});return{x:x/4,y:y/4}};
+ const evis=e=>e.f.some(j=>g.vis[j]),vvis=i=>VF[i].some(j=>g.vis[j]);
+ const relF=o.mode==='rel'&&o.rk==='f'&&o.sel!=null,relE=o.mode==='rel'&&o.rk==='e'&&o.sel!=null;
+ const cm=o.mode==='count'||o.mode==='redo';
+ const fRole=j=>{
+  if(o.mode==='redo'){if(j===o.hlF)return'sel';return o.kind==='f'&&mk.indexOf('f'+j)>=0?'mk':''}
+  if(o.mode==='count')return o.kind==='f'&&mk.indexOf('f'+j)>=0?'mk':'';
+  if(relF){if(j===o.sel)return'sel';if(j===opp(o.sel))return'par';return'perp'}
+  if(o.mode==='static'&&j===o.hlF)return'sel';
+  return'';};
+ const eRole=k=>{
+  if(o.mode==='redo'){if(k===o.hlE)return'es';if(o.kind==='e'&&mk.indexOf('e'+k)>=0)return o.groups?'':'em';return''}
+  if(o.mode==='count')return o.kind==='e'&&mk.indexOf('e'+k)>=0?(o.groups?'':'em'):'';
+  if(relE){if(k===o.sel)return'es';if(EDGES[k].axis===EDGES[o.sel].axis)return'ep';if(share(k,o.sel))return'eq';return''}
+  if(o.mode==='static'&&k===o.hlE)return'es';
+  return'';};
+ const lens=o.d.slice(),uniq=lens.filter((v,i)=>lens.indexOf(v)===i).sort((a,b)=>b-a);
+ let back='',front='',he='',ve='',marks='',vs='',lab='',hitE='',hitEv='',hitV='';
+ const tapF=cm&&o.kind==='f'||o.mode==='rel'&&o.rk==='f';
+ FACES.forEach((f,j)=>{const r=fRole(j);
+  if(g.vis[j])front+=`<polygon points="${pts(f)}" class="fc ${r}"${tapF?` data-k="f${j}"`:''}/>`;
+  else if(r&&(o.hidden||o.mode==='rel'))back+=`<polygon points="${pts(f)}" class="fh ${r}"/>`;});
+ const tapE=cm&&o.kind==='e'||o.mode==='rel'&&o.rk==='e';
+ EDGES.forEach((e,k)=>{const v=evis(e),r=eRole(k),gc=o.groups&&o.kind==='e'&&cm&&(o.mode==='count'||mk.indexOf('e'+k)>=0)?' g'+uniq.indexOf(lens[e.axis]):'';
+  const showH=o.hidden||r;
+  const ln=`<line ${lineXY(V[e.a],V[e.b])} class="${v?'ev':'eh'} ${r}${gc}"/>`;
+  if(v)ve+=ln;else if(showH)he+=ln;
+  if(tapE&&(v||o.hidden)){const h=`<line ${lineXY(V[e.a],V[e.b])} class="hit" data-k="e${k}"/>`;if(v)hitEv+=h;else hitE+=h}});
+ // 直角記號
+ if(relF){const i=o.sel,ni=FACES[i].n,k=Math.min.apply(null,o.d)*.2;
+  FACES.forEach((f,j)=>{if(j===i||j===opp(i))return;const e=EDGES.find(e=>e.f.indexOf(i)>=0&&e.f.indexOf(j)>=0),A=g.W[e.a],B=g.W[e.b],nj=f.n,m=[0,1,2].map(t=>(A[t]+B[t])/2);
+   const q=(a,b)=>{const p=[0,1,2].map(t=>m[t]-a*nj[t]*k-b*ni[t]*k);return g.P(p[0],p[1],p[2])};
+   const p1=q(1,0),p2=q(1,1),p3=q(0,1);
+   marks+=`<polyline points="${f1(p1.x)},${f1(p1.y)} ${f1(p2.x)},${f1(p2.y)} ${f1(p3.x)},${f1(p3.y)}" class="ra${g.vis[i]||g.vis[j]?'':' rah'}"/>`;});}
+ if(relE){const E=EDGES[o.sel],k=Math.min.apply(null,o.d)*.16;
+  EDGES.forEach((e,n)=>{if(n===o.sel||!share(n,o.sel))return;const v=[E.a,E.b].find(x=>x===e.a||x===e.b),u1=v===E.a?E.b:E.a,u2=v===e.a?e.b:e.a,W=g.W;
+   const dir=(t,u)=>{const L=Math.sqrt([0,1,2].reduce((s,c)=>s+Math.pow(W[u][c]-W[t][c],2),0));return[0,1,2].map(c=>(W[u][c]-W[t][c])/L)};
+   const a=dir(v,u1),b=dir(v,u2),q=(x,y)=>{const p=[0,1,2].map(c=>W[v][c]+a[c]*k*x+b[c]*k*y);return g.P(p[0],p[1],p[2])};
+   const p1=q(1,0),p2=q(1,1),p3=q(0,1),vv=vvis(v);
+   marks+=`<polyline points="${f1(p1.x)},${f1(p1.y)} ${f1(p2.x)},${f1(p2.y)} ${f1(p3.x)},${f1(p3.y)}" class="ra${vv?'':' rah'}"/>`;});}
+ // 頂點
+ for(let i=0;i<8;i++){const p=V[i],v=vvis(i),m=cm&&o.kind==='v'&&mk.indexOf('v'+i)>=0;
+  if(!v&&!o.hidden&&!m)continue;
+  if(m)vs+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="12" class="vm"/><text x="${f1(p.x)}" y="${f1(p.y)}" class="nt">${mk.indexOf('v'+i)+1}</text>`;
+  else vs+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${v?5:4.5}" class="${v?'vv':'vh'}"/>`;
+  if(o.labels){let dx=p.x-200,dy=p.y-200;const L=Math.sqrt(dx*dx+dy*dy)||1;lab+=`<text x="${f1(p.x+dx/L*22)}" y="${f1(p.y+dy/L*22)}" class="lb"${v?'':' opacity=".6"'}>${NM[i]}</text>`}
+  if(cm&&o.kind==='v'&&(v||o.hidden))hitV+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="20" class="hit" data-k="v${i}"/>`;}
+ // 數過的邊、面的號碼
+ if(cm&&o.kind!=='v'&&!o.noNum)mk.forEach((k,n)=>{let c;if(k[0]==='e'){const e=EDGES[+k.slice(1)];c={x:(V[e.a].x+V[e.b].x)/2,y:(V[e.a].y+V[e.b].y)/2}}else c=cen(FACES[+k.slice(1)]);
+  lab+=`<g><circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="12" class="nb"/><text x="${f1(c.x)}" y="${f1(c.y)}" class="nt">${n+1}</text></g>`;});
+ if(o.faceLabels)FACES.forEach((f,j)=>{if(!g.vis[j]&&!(relF&&o.sel!=null&&j===opp(o.sel)))return;const c=cen(f);lab+=`<text x="${f1(c.x)}" y="${f1(c.y)}" class="lf${g.vis[j]?'':' lfh'}">${f.c}</text>`;});
+ let pz='';
+ if(o.hint){const t=o.hint[0],n=+o.hint.slice(1);
+  if(t==='v')pz=`<circle cx="${f1(V[n].x)}" cy="${f1(V[n].y)}" r="17" class="pz"/>`;
+  else if(t==='e')pz=`<line ${lineXY(V[EDGES[n].a],V[EDGES[n].b])} class="pz"/>`;
+  else pz=`<polygon points="${pts(FACES[n])}" class="pz"${g.vis[n]?'':' stroke-dasharray="10 8"'}/>`;}
+ return back+front+he+ve+marks+vs+lab+pz+hitE+hitEv+hitV;
+}
+
+function drawStage(){
+ if(S.pane==='find'){const fd=S.fd,st=FS[fd.i];let o={d:QD.slice(),rot:S.rot,hidden:true,labels:true,faceLabels:true};
+  if(!st){o.mode='rel';o.rk='f';o.sel=fd.sel}
+  else if(fd.ok){o.mode='rel';o.rk=st.k;o.sel=fsRef(st);o.faceLabels=st.k==='f'}
+  else{o.mode='redo';o.kind=st.k;o.marked=fd.marked;o.noNum=true;if(st.k==='f')o.hlF=st.ref;else o.hlE=fsRef(st);o.faceLabels=st.k==='f';if(fd.hint>1)o.hint=fsMissing()[0]}
+  $('#stage').innerHTML=render(o);return;}
+ if(S.pane==='ask'){const q=curQ();let o={rot:S.rot,mode:'static',hidden:true,labels:true,hlE:-1};
+  if(q){o.d=q.sh==='cube'?[3,3,3]:QD.slice();if(q.pic){if(q.pic.f!=null)o.hlF=q.pic.f;if(q.pic.e)o.hlE=EDGES.findIndex(e=>e.nm===q.pic.e)}
+   const rd=fixZ(S.qz[S.tab]).redo;
+   if(rd&&S.qz[S.tab].ans[S.qz[S.tab].i]==null){if(q.redo.rel){o.mode='rel';o.rk='f';o.sel=rd.sel;o.faceLabels=true}else{o.mode='redo';o.kind=q.redo.k;o.marked=rd.marked;o.groups=!!q.redo.g}
+    if(!rd.ok&&rd.hint>1)o.hint=hintKey(q,rd);}}
+  else o.d=dimsOf(S.shape);
+  $('#stage').innerHTML=render(o);return;}
+ const d=dimsOf(S.shape),allDone=S.marked.length===KIND[S.kind].n;
+ $('#stage').innerHTML=render({d:d,rot:S.rot,mode:S.tab,kind:S.kind,marked:S.marked,hidden:S.hidden,labels:S.labels,rk:S.rk,sel:S.sel,groups:S.kind==='e'&&allDone,faceLabels:S.tab==='rel'&&S.labels&&S.rk==='f'});
+}
+function drawBars(){
+ if(S.pane!=='do'){$('#shapebar').innerHTML='<p class="note" style="margin:4px">'+(S.pane==='find'?'自己找：左邊的長方體，橘色是題目要你看的面或邊。':'答題時，左邊會出現題目要看的圖形。')+'</p>';$('#dims').innerHTML='';$('#viewbar').innerHTML='<button data-act="reset">轉回原來的樣子</button>';return}
+ $('#shapebar').innerHTML=['cube','cuboid'].map(k=>`<button data-act="shape" data-v="${k}" aria-pressed="${S.shape===k}">${SH[k]}</button>`).join('');
+ if(S.shape==='cuboid'){const d=S.dims,same=d[0]===d[1]&&d[1]===d[2];
+  $('#dims').innerHTML=`<div class="dims">${[['長',0],['寬',2],['高',1]].map(a=>`<div class="dim"><span>${a[0]}</span><button data-act="dim" data-i="${a[1]}" data-v="-1" aria-label="${a[0]}減少">−</button><b>${d[a[1]]}</b><button data-act="dim" data-i="${a[1]}" data-v="1" aria-label="${a[0]}增加">＋</button></div>`).join('')}</div>${same?'<p class="note" style="margin:6px 0 0">長、寬、高都一樣長，這個長方體其實就是正方體！</p>':''}`;
+ }else $('#dims').innerHTML='';
+ $('#viewbar').innerHTML=`<button data-act="reset">轉回原來的樣子</button><button data-act="labels" aria-pressed="${S.labels}">顯示名稱</button><button data-act="hidden" aria-pressed="${S.hidden}">透視圖（虛線）</button>`;
+}
+function cell(sh,k){return S.done[sh][k]?`<td>${KIND[k].n}</td>`:'<td class="q">？</td>'}
+function panelCount(){
+ const K=KIND[S.kind],n=S.marked.length,all=n===K.n,sh=SH[S.shape],d=dimsOf(S.shape);
+ let extra='';
+ if(S.kind==='v')extra='每一個頂點，都是 3 個邊、3 個面相會的地方。';
+ if(S.kind==='e'){const u=d.filter((v,i)=>d.indexOf(v)===i).length;extra=u===1?'顏色一樣的邊一樣長：12 個邊都一樣長。':`顏色一樣的邊一樣長。這個${sh}一樣長的邊，可以分成 ${u} 組。`;}
+ if(S.kind==='f')extra=S.shape==='cube'?'正方體的 6 個面都是一樣大的正方形。':'相對的兩個面一樣大（全等）。轉一轉，比比看。';
+ let msg='';
+ if(all)msg=`<div class="ok"><b>全部找到了！${sh}有 ${K.n} 個${K.t}。</b><br>${extra}</div>`;
+ else if(S.note)msg=`<div class="warn">${S.note}</div>`;
+ const both=['cube','cuboid'].every(s=>['v','e','f'].every(k=>S.done[s][k]));
+ return `<h2>數一數</h2>
+<div class="seg">${['v','e','f'].map(k=>`<button data-act="kind" data-v="${k}" aria-pressed="${S.kind===k}">${KIND[k].t}</button>`).join('')}</div>
+<p class="ins">${INS[S.kind]}</p>
+<div class="counter"><span>${sh}：已經數了</span><b>${n}</b><span>個${K.t}</span></div>
+${msg}
+<div class="row"><button class="pri" data-act="check">我數完了</button><button data-act="clear">重新數</button></div>
+<h3>記錄表</h3>
+<table><tr><th>形體</th><th>頂點</th><th>邊</th><th>面</th></tr>
+<tr><th>正方體</th>${cell('cube','v')}${cell('cube','e')}${cell('cube','f')}</tr>
+<tr><th>長方體</th>${cell('cuboid','v')}${cell('cuboid','e')}${cell('cuboid','f')}</tr></table>
+${both?'<div class="ok"><b>比一比：</b>正方體和長方體都有 8 個頂點、12 個邊和 6 個面。不一樣的是，正方體的 12 個邊都一樣長，6 個面都是全等的正方形。</div>':'<p class="note">兩種形體都數完，表格就會填好。</p>'}
+<p class="note">把看不到的邊用虛線畫出來的圖，叫作透視圖。按「透視圖（虛線）」可以打開或關掉虛線。</p>`;
+}
+function panelRel(){
+ let out=`<h2>平行和垂直</h2>
+<div class="seg"><button data-act="rk" data-v="f" aria-pressed="${S.rk==='f'}">面和面</button><button data-act="rk" data-v="e" aria-pressed="${S.rk==='e'}">邊和邊</button></div>
+<p class="note"><span class="chip c-sel"></span>選到的　<span class="chip c-par"></span>互相平行　<span class="chip c-perp"></span>互相垂直　<span style="color:var(--coral);font-weight:700">∟</span> 直角記號</p>`;
+ const lst=a=>a.join('、');
+ if(S.rk==='f'){
+  if(S.sel==null)out+='<p class="ins"><b>點一個面</b>，看看哪一個面和它互相平行、哪些面和它互相垂直。</p>';
+  else{const i=S.sel,o=opp(i),pp=[0,1,2,3,4,5].filter(j=>j!==i&&j!==o),nm=j=>FACES[j].c+'面（'+FACES[j].nm+'）';
+   out+=`<div class="rel"><p><span class="chip c-sel"></span>你選了 <b>${nm(i)}</b></p>
+<p><span class="chip c-par"></span>和它<b>互相平行</b>：${nm(o)}<br><span class="note">它們是相對的兩個面，不會相交。</span></p>
+<p><span class="chip c-perp"></span>和它<b>互相垂直</b>：${lst(pp.map(j=>FACES[j].c+'面'))}，共 4 個<br><span class="note">它們和${FACES[i].c}面相鄰，相交在一個邊上，交成直角。</span></p></div>`;}
+  out+=`<div class="ok"><b>正方體或長方體中：</b><br>相鄰的兩面都互相垂直。<br>相對的兩面都互相平行，一共有 3 組。</div>
+<h3>生活中找一找</h3><div class="life"><div><b>互相垂直</b><br>牆壁和地面、書櫃的側板和層板</div><div><b>互相平行</b><br>天花板和地面、書櫃的頂板和底板</div></div>
+<p class="note">也可以拿正方體的盒子，放到牆角或箱子裡，檢查兩個面是不是互相垂直。</p>`;
+ }else{
+  if(S.sel==null)out+='<p class="ins"><b>點一個邊</b>，看看哪些邊和它互相平行、哪些邊和它互相垂直。</p>';
+  else{const k=S.sel,par=[],per=[];EDGES.forEach((e,n)=>{if(n===k)return;if(e.axis===EDGES[k].axis)par.push(e.nm);else if(share(n,k))per.push(e.nm)});
+   out+=`<div class="rel"><p><span class="chip c-sel"></span>你選了 <b>${EDGES[k].nm}</b></p>
+<p><span class="chip c-perp"></span>和 ${EDGES[k].nm} <b>互相垂直</b>：${lst(per.sort())}，共 4 個<br><span class="note">它們和 ${EDGES[k].nm} 相鄰，接在同一個頂點上，交成直角。</span></p>
+<p><span class="chip c-par"></span>和 ${EDGES[k].nm} <b>互相平行</b>：${lst(par.sort())}，共 3 個<br><span class="note">它們和 ${EDGES[k].nm} 的方向一樣，延伸出去也不會相交。</span></p></div>`;}
+  out+=`<div class="ok"><b>長方體中：</b><br>相鄰的邊都互相垂直。<br>同一平面上，相對的邊都互相平行。</div>
+<p class="note">打開「顯示名稱」，就能看到頂點 A～H 的名稱。</p>`;
+ }
+ return out;
+}
+
+// 練習題
+const QD=[5,2,3];
+const Q=[
+ {sec:'count',sh:'cube',q:'正方體有幾個頂點？',redo:{k:'v',t:'all',m:'回到左邊，把正方體的頂點一個一個點出來，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:1,why:'上面 4 個、下面 4 個，一共 8 個頂點。'},
+ {sec:'count',sh:'cuboid',q:'長方體有幾個邊？',redo:{k:'e',t:'all',m:'回到左邊，把長方體的邊一個一個點出來，虛線的邊也要點，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:2,why:'上面 4 個、下面 4 個、直立的 4 個，一共 12 個邊。'},
+ {sec:'count',sh:'cuboid',q:'長方體有幾個面？',redo:{k:'f',t:'all',m:'回到左邊，把長方體的面一個一個點出來。背面和底下的面，要轉過來才點得到。'},c:['4 個','6 個','8 個'],a:1,why:'上下、前後、左右，一共 6 個面。'},
+ {sec:'count',sh:'cuboid',q:'左邊的長方體，用虛線畫出看不到的邊（這種圖叫透視圖）。虛線的邊有幾個？',redo:{k:'e',t:['EH','AE','EF'],h:'虛線的邊都是看不到的邊，它們都接在頂點 E 上。',m:'回到左邊，把虛線的邊（看不到的邊）一個一個點出來。轉動過的話，先按「轉回原來的樣子」。'},pic:{},c:['1 個','3 個','4 個'],a:1,why:'虛線表示看不到的邊，一共 3 個。看不到的頂點有 1 個，看不到的面有 3 個。'},
+ {sec:'count',sh:'cube',q:'正方體的 12 個邊，長度是怎麼樣的？',redo:{k:'e',t:'all',g:1,m:'回到左邊，把正方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},c:['全部一樣長','有 2 種不同的長度','有 3 種不同的長度'],a:0,why:'正方體的 12 個邊都一樣長。'},
+ {sec:'count',sh:'cuboid',q:'左邊的長方體，長、寬、高都不一樣長。把一樣長的邊分在同一組，一共可以分成幾組？',redo:{k:'e',t:'all',g:1,h:'顏色一樣的邊就是一樣長。每一組都有 4 個一樣長的邊，數數看有幾種顏色。',m:'回到左邊，把長方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},pic:{},c:['2 組','3 組','4 組'],a:1,why:'和「長」一樣長的邊有 4 個，和「寬」一樣長的有 4 個，和「高」一樣長的也有 4 個，所以分成 3 組。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 CD 互相垂直？',redo:{k:'e',t:['AD','BC','CG','DH'],h:'和 CD 互相垂直的邊，會和 CD 接在同一個頂點上（C 或 D），一共 4 個。',m:'回到左邊，找出和橘色的邊 CD 互相垂直的邊，一個一個點出來。'},pic:{e:'CD'},c:['AB','CG','EF'],a:1,why:'CG 和 CD 相鄰，接在頂點 C，互相垂直。AB 和 EF 都和 CD 互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 CD 互相平行？',redo:{k:'e',t:['AB','EF','GH'],h:'和 CD 平行的邊，方向和 CD 一樣：上面有 1 個，下面有 2 個。',m:'回到左邊，找出和橘色的邊 CD 互相平行的邊，一個一個點出來。'},pic:{e:'CD'},c:['BC','DH','GH'],a:2,why:'面 CGHD 是長方形，CD 和 GH 是相對的邊，互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個面和橘色的面 ABCD 互相平行？',redo:{k:'f',t:[1],h:'和面 ABCD 相對的面在底下，把圖形往上轉，就看得到底下的面。',m:'回到左邊，轉一轉，點出和橘色的面 ABCD 互相平行的面。'},pic:{f:0},c:['面EFGH','面BCGF','面CGHD'],a:0,why:'面 ABCD 和面 EFGH 是相對的兩面，互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'和橘色的面 BCGF 互相垂直的面有幾個？',redo:{k:'f',t:[0,1,4,5],h:'和面 BCGF 有共同邊的面都和它垂直：上面、下面、左邊、右邊都要找，底下的要轉過來才點得到。',m:'回到左邊，轉一轉，把和橘色的面 BCGF 互相垂直的面一個一個點出來。'},pic:{f:2},c:['1 個','2 個','4 個'],a:2,why:'和面 BCGF 連在一起（相鄰）的面有 4 個，它們都和面 BCGF 互相垂直。'},
+ {sec:'rel',sh:'cuboid',q:'對或不對：長方體中，連在一起的兩個面（相鄰的面），都互相垂直。',redo:{rel:1,t:'any',h:'在左邊的圖形上，點任何一個面都可以。',m:'回到左邊，點任何一個面，看看和它相鄰的面（綠色）是不是都有直角記號。'},c:['對','不對'],a:0,why:'連在一起的兩個面，交在一個邊上，形成直角，所以互相垂直。'},
+ {sec:'rel',sh:'cuboid',q:'生活中，哪兩個面互相平行？',redo:{rel:1,t:[0],h:'上面的面，就是四個角寫著 A、B、C、D 的那個面。',m:'回到左邊，點上面的面 ABCD（像天花板），看看哪一個面和它互相平行（藍色）。'},c:['牆壁和地面','天花板和地面','書櫃的側板和底板'],a:1,why:'天花板和地面就像長方體相對的兩面，互相平行。另外兩個是互相垂直。'}
+];
+const secQ=()=>Q.filter(q=>q.sec===S.tab);
+function curQ(){const z=S.qz[S.tab];return secQ()[z.i]}
+const FS=[
+ {k:'f',ref:2,rel:'par',t:[3]},
+ {k:'f',ref:2,rel:'perp',t:[0,1,4,5]},
+ {k:'f',ref:0,rel:'par',t:[1]},
+ {k:'f',ref:0,rel:'perp',t:[2,3,4,5]},
+ {k:'e',ref:'CG',rel:'perp',t:['BC','CD','FG','GH']},
+ {k:'e',ref:'CG',rel:'par',t:['AE','BF','DH']}];
+const SUM=[
+ {pre:'長方體中，相對的兩個面互相',c:['平行','垂直'],a:0,post:'。'},
+ {pre:'長方體中，連在一起（相鄰）的兩個面互相',c:['平行','垂直'],a:1,post:'。'},
+ {pre:'長方體的每一個面，和',c:['1','2','4'],a:0,post:'個面互相平行，'},
+ {pre:'和',c:['1','2','4'],a:2,post:'個面互相垂直。'},
+ {pre:'長方體中，相鄰的邊互相',c:['平行','垂直'],a:1,post:'；'},
+ {pre:'同一個面上，相對的邊互相',c:['平行','垂直'],a:0,post:'。'}];
+const fsKeys=st=>st.t.map(x=>st.k==='f'?'f'+x:'e'+EDGES.findIndex(e=>e.nm===x));
+const fsRef=st=>st.k==='f'?st.ref:EDGES.findIndex(e=>e.nm===st.ref);
+const fsName=st=>st.k==='f'?FACES[st.ref].c+'面（'+FACES[st.ref].nm+'）':st.ref;
+const kName=k=>k[0]==='f'?FACES[+k.slice(1)].c+'面':EDGES[+k.slice(1)].nm;
+function fsHint(st){const r=st.ref;
+ if(st.k==='f')return st.rel==='par'?'互相平行的面，是「相對」的面，不會碰在一起。它可能在背面或底下，把圖形轉過來看看。':`互相垂直的面，都和${FACES[r].c}面連在一起（有一個共同的邊）。上、下、左、右都找找看，有的要轉過來才點得到。`;
+ return st.rel==='perp'?`和 ${r} 互相垂直的邊，會接在 ${r[0]} 或 ${r[1]} 這兩個頂點上。`:`和 ${r} 互相平行的邊，方向和 ${r} 一樣，都是直立的邊。`;}
+function fsMissing(){const fd=S.fd,st=FS[fd.i];if(!st)return[];const g=geo(QD,S.rot),vis=k=>{const n=+k.slice(1);return k[0]==='e'?EDGES[n].f.some(j=>g.vis[j]):g.vis[n]};
+ const m=fsKeys(st).filter(k=>fd.marked.indexOf(k)<0);return m.filter(vis).concat(m.filter(k=>!vis(k)))}
+function panelFind(){const fd=S.fd;
+ if(fd.i>=FS.length){const all=SUM.every((b,i)=>fd.pick[i]===b.a);
+  return `<h2>自己做總結</h2><p class="ins">從括號裡選一個，全部選好再按「檢查」。不確定的話，可以點左邊的面看一看。</p>
+<div class="sum">${[[0],[1],[2,3],[4,5]].map(row=>'<p>'+row.map(i=>{const b=SUM[i];return b.pre+'（'+b.c.map((c,j)=>{const on=fd.pick[i]===j,cls=fd.chk&&on?(j===b.a?'good':'bad'):'';return `<button data-act="fpick" data-i="${i}" data-v="${j}" aria-pressed="${on}" class="${cls}">${c}</button>`}).join('')+'）'+b.post}).join('')+'</p>').join('')}</div>
+${fd.chk?(all?'<div class="ok"><b>完成了！</b>正方體或長方體中，相鄰的兩面都互相垂直，相對的兩面都互相平行。相鄰的邊互相垂直，同一個面上相對的邊互相平行。</div>':'<div class="warn">紅框的地方再想想，可以點左邊的面看一看，改好再按「檢查」。</div>'):''}
+<div class="row"><button class="pri" data-act="fsumcheck">檢查</button><button data-act="frestart">從頭再做一次</button></div>`;}
+ const st=FS[fd.i],nm=fsName(st),what=st.k==='f'?'面':'邊',rw=st.rel==='par'?'平行':'垂直';
+ let box='';
+ if(fd.ok){const list=fsKeys(st).map(kName).join('、');box=`<div class="ok"><b>找對了！</b>和${nm}互相${rw}的${what}是：${list}。</div><div class="row"><button class="pri" data-act="fnext">${fd.i===FS.length-1?'做總結':'下一步'}</button></div>`}
+ else box=`${fd.msg?`<div class="warn">${fd.msg}</div>`:''}${fd.hint?`<div class="hintbox"><b>提示：</b>${fsHint(st)}${fd.hint>1?'<br>看看左邊閃動的地方。':''}</div>`:''}
+<div class="counter"><span>已經點了</span><b>${fd.marked.length}</b><span>個${what}</span></div>
+<div class="row"><button class="pri" data-act="fcheck">檢查</button><button data-act="fclear">全部清除</button></div>`;
+ return `<p class="note" style="margin:0">第 ${fd.i+1} 步，共 ${FS.length+1} 步（最後一步是總結）</p><div class="prog"><i style="width:${(fd.i/(FS.length+1)*100).toFixed(1)}%"></i></div>
+<p class="qt">找出和<span style="color:var(--sel)">${nm}</span>互相${rw}的${what}。</p>
+<p class="ins">在左邊把它們一個一個點出來（點錯可以再點一次取消），找好了按「檢查」。${st.k==='f'?'看不到的面，要把圖形轉過來才點得到。':''}</p>${box}`;}
+function fixZ(z){if(!z.first)z.first=[];if(!z.tried)z.tried=[];if(z.redo===undefined)z.redo=null;return z}
+function redoKeys(q){const r=q.redo;if(r.t==='all'||r.t==='any')return null;return r.t.map(x=>r.k==='e'?'e'+EDGES.findIndex(e=>e.nm===x):r.k==='f'?'f'+x:'v'+x)}
+function missing(q,rd){const r=q.redo;let keys;
+ if(r.rel)keys=r.t==='any'?['f2']:r.t.map(j=>'f'+j);
+ else keys=redoKeys(q)||[...Array(KIND[r.k].n)].map((_,i)=>r.k+i);
+ const g=geo(q.sh==='cube'?[3,3,3]:QD,S.rot),vis=k=>{const n=+k.slice(1);return k[0]==='v'?VF[n].some(j=>g.vis[j]):k[0]==='e'?EDGES[n].f.some(j=>g.vis[j]):g.vis[n]};
+ const m=keys.filter(k=>rd.marked.indexOf(k)<0);return{m:m,vis:vis};}
+function hintText(q,rd){const r=q.redo;if(r.h)return r.h;const x=missing(q,rd),hid=x.m.some(k=>!x.vis(k));
+ if(r.k==='v')return hid?'背面或底下還有頂點喔，把圖形轉一轉看看。':'還有頂點沒點到喔，每一個角都看一看。';
+ if(r.k==='e'){if(x.m.some(k=>EDGES[+k.slice(1)].axis===1))return'還有直立的邊喔！上面和下面之間，直直的邊也要點。';return hid?'還有虛線的邊（看不到的邊）喔。':'還有邊沒點到喔，上面一圈、下面一圈、直立的邊，分開數數看。';}
+ return hid?'下面和後面也有面喔，把圖形轉過來看看。':'還有面沒點到喔，上下、前後、左右都看一看。';}
+function hintKey(q,rd){const x=missing(q,rd);return x.m.find(k=>x.vis(k))||x.m[0]||null}
+function panelAsk(){
+ const z=fixZ(S.qz[S.tab]),qs=secQ();
+ if(z.i>=qs.length){const f=qs.filter((q,i)=>z.first[i]===q.a).length,late=qs.length-f;
+  return `<p class="score">第一次就答對 ${f} 題，共 ${qs.length} 題</p><p>${late?`另外 ${late} 題，重新動手做之後答對了。`:'全部一次就答對，太厲害了！'}</p>
+<ul class="res">${qs.map((q,i)=>`<li><b style="color:${z.first[i]===q.a?'var(--perp)':'var(--coral)'}">${z.first[i]===q.a?'✓':'↻'}</b>${q.q}</li>`).join('')}</ul>
+<p class="note">✓ 第一次就答對　↻ 重新動手做之後答對</p>
+<div class="row"><button class="pri" data-act="qrestart">再做一次</button></div>`;}
+ const q=qs[z.i],an=z.ans[z.i],done=an!=null,rd=z.redo,lock=done||(rd&&!rd.ok);
+ let box='';
+ if(done)box=`<div class="ok"><b>${z.first[z.i]===q.a?'答對了！':'這次答對了！自己動手做一次，答案就找到了。'}</b> ${q.why}</div><div class="row"><button class="pri" data-act="qnext">${z.i===qs.length-1?'看成績':'下一題'}</button></div>`;
+ else if(rd){const last=q.c[z.tried[z.tried.length-1]],keys=redoKeys(q);
+  let cnt='';
+  if(!q.redo.rel)cnt=`<div class="counter"><span>左邊已經${keys?'找到':'點了'}</span><b>${rd.marked.length}</b><span>個</span></div>`;
+  box=rd.ok?`<div class="ok"><b>做完了！</b>看看左邊的圖形，再回答一次。</div>`
+   :`<div class="warn"><b>「${last}」不對喔。</b><br>${q.redo.m}</div>${cnt}${rd.msg?`<p class="note">${rd.msg}</p>`:''}${rd.hint?`<div class="hintbox"><b>提示：</b>${hintText(q,rd)}${rd.hint>1?'<br>看看左邊閃動的地方。':''}</div>`:''}<p class="note">做完以後，答案的按鈕就會打開。</p>`;}
+ return `<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${qs.length} 題</p><div class="prog"><i style="width:${(z.i/qs.length*100).toFixed(1)}%"></i></div>
+<p class="qt">${q.q}</p>${q.pic&&!rd?'<p class="note" style="margin:-4px 0 8px">看左邊的圖，可以轉動它來找答案。</p>':''}
+<div class="ch">${q.c.map((c,i)=>{const w=z.tried.indexOf(i)>=0;return `<button data-act="qans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===q.a?'right':w?'wrong':''}">${c}</button>`}).join('')}</div>
+${box}`;
+}
+function drawAll(){
+ const sy=window.pageYOffset||0;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.tab));
+ drawBars();drawStage();
+ const n=secQ().length;
+ const P=S.tab==='rel'?[['do','看一看'],['find','自己找'],['ask','答題（'+n+' 題）']]:[['do','動手做'],['ask','答題（'+n+' 題）']];
+ $('#panel').innerHTML=`<div class="pane">${P.map(x=>`<button data-act="pane" data-v="${x[0]}" aria-pressed="${S.pane===x[0]}">${x[1]}</button>`).join('')}</div>`+(S.pane==='ask'?panelAsk():S.pane==='find'?panelFind():S.tab==='count'?panelCount():panelRel());
+ $('#hint').textContent=S.pane==='find'?'可以用手指拖曳轉動圖形，再點面或邊。':S.pane==='ask'?'答題時可以用手指拖曳轉動圖形。答錯時，要在圖上動手點一點。':'用手指在圖上拖曳，就可以轉動立體圖形。';
+ if((window.pageYOffset||0)!==sy)window.scrollTo(0,sy);
+}
+
+function tap(k){
+ if(S.pane==='find'){const fd=S.fd,st=FS[fd.i];
+  if(!st){if(k[0]==='f'){const n=+k.slice(1);fd.sel=fd.sel===n?null:n;drawAll()}return}
+  if(fd.ok||k[0]!==st.k)return;const i=fd.marked.indexOf(k);fd.msg='';if(i>=0)fd.marked.splice(i,1);else{fd.marked.push(k);fd.last=Date.now();fd.hint=0}drawAll();return}
+ if(S.pane==='ask'){const z=fixZ(S.qz[S.tab]),q=curQ(),rd=z.redo;if(!q||!rd||z.ans[z.i]!=null)return;
+  if(q.redo.rel){if(k[0]!=='f')return;rd.sel=+k.slice(1);if(q.redo.t==='any'||q.redo.t.indexOf(rd.sel)>=0)rd.ok=true;else rd.msg='這個面不是上面的面 ABCD，轉一轉再找找看。';drawAll();return}
+  if(rd.ok&&q.redo.t!=='all'){return}
+  if(k[0]!==q.redo.k)return;const keys=redoKeys(q),i=rd.marked.indexOf(k);rd.msg='';
+  if(keys){if(i>=0)return;if(keys.indexOf(k)<0){rd.msg='這個不對喔，再看一看、轉一轉。';drawAll();return}rd.marked.push(k);rd.last=Date.now();rd.hint=0;if(rd.marked.length===keys.length)rd.ok=true}
+  else{if(rd.ok)return;if(i>=0)rd.marked.splice(i,1);else{rd.marked.push(k);rd.last=Date.now();rd.hint=0}if(rd.marked.length===KIND[q.redo.k].n)rd.ok=true}
+  drawAll();return}
+ if(S.tab==='count'){if(k[0]!==S.kind)return;const i=S.marked.indexOf(k);if(i>=0)S.marked.splice(i,1);else S.marked.push(k);S.note='';
+  if(S.marked.length===KIND[S.kind].n)S.done[S.shape][S.kind]=true;}
+ else{const n=+k.slice(1);S.sel=S.sel===n?null:n}
+ drawAll();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='tab'){if(S.tab!==v){S.tab=v;S.sel=null;if(S.pane==='find'&&v!=='rel')S.pane='do';if(S.pane==='ask')S.rot={y:DEF.rot.y,p:DEF.rot.p}}}
+ else if(a==='shape'){if(S.shape!==v){S.shape=v;S.marked=[];S.note='';S.sel=S.tab==='rel'?S.sel:null}}
+ else if(a==='dim'){const i=+b.dataset.i;S.dims[i]=Math.max(1,Math.min(8,S.dims[i]+(+v)))}
+ else if(a==='reset')S.rot={y:DEF.rot.y,p:DEF.rot.p};
+ else if(a==='labels')S.labels=!S.labels;
+ else if(a==='hidden')S.hidden=!S.hidden;
+ else if(a==='kind'){if(S.kind!==v){S.kind=v;S.marked=[];S.note=''}}
+ else if(a==='check'){S.note=S.marked.length===KIND[S.kind].n?'':'還沒找完喔！把圖形轉一轉，看看背面和底下。'}
+ else if(a==='clear'){S.marked=[];S.note=''}
+ else if(a==='rk'){S.rk=v;S.sel=null}
+ else if(a==='fcheck'){const fd=S.fd,st=FS[fd.i];if(st&&!fd.ok){const keys=fsKeys(st),bad=fd.marked.filter(k=>keys.indexOf(k)<0),miss=keys.filter(k=>fd.marked.indexOf(k)<0);
+  if(!bad.length&&!miss.length){fd.ok=true;fd.hint=0}else{const w=st.k==='f'?'面':'邊';fd.msg=(bad.length?`你點的${w}裡，有 ${bad.length} 個不對（${bad.map(kName).join('、')}），再點一次可以取消。`:'')+(miss.length?`還有沒找到的${w}，轉一轉再找找看。`:'')}}}
+ else if(a==='fclear'){S.fd.marked=[];S.fd.msg='';S.fd.last=Date.now()}
+ else if(a==='fnext'){const fd=S.fd;fd.i++;fd.marked=[];fd.ok=false;fd.msg='';fd.hint=0;fd.last=Date.now();fd.sel=null;S.rot={y:DEF.rot.y,p:DEF.rot.p}}
+ else if(a==='frestart'){S.fd=JSON.parse(JSON.stringify(DEF.fd));S.fd.last=Date.now();S.rot={y:DEF.rot.y,p:DEF.rot.p}}
+ else if(a==='fpick'){S.fd.pick[b.dataset.i]=+v;S.fd.chk=false}
+ else if(a==='fsumcheck'){S.fd.chk=true}
+ else if(a==='pane'){if(S.pane!==v){S.pane=v;S.rot={y:DEF.rot.y,p:DEF.rot.p};if(v==='find')S.fd.last=Date.now()}}
+ else if(a==='qans'){const z=fixZ(S.qz[S.tab]),q=curQ(),c=+v;if(q&&z.ans[z.i]==null&&!(z.redo&&!z.redo.ok)&&z.tried.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;
+  if(c===q.a){z.ans[z.i]=c;z.redo=null}else{z.tried.push(c);z.redo={marked:[],ok:false,sel:null,msg:'',last:Date.now(),hint:0};S.rot={y:DEF.rot.y,p:DEF.rot.p}}}}
+ else if(a==='qnext'){const z=fixZ(S.qz[S.tab]);z.i++;z.tried=[];z.redo=null;S.rot={y:DEF.rot.y,p:DEF.rot.p}}
+ else if(a==='qrestart'){S.qz[S.tab]={i:0,ans:[],first:[],tried:[],redo:null};S.rot={y:DEF.rot.y,p:DEF.rot.p}}
+ drawAll();});
+
+const st=$('#stage');let drag=null;
+st.addEventListener('pointerdown',e=>{if(drag&&drag.mv&&drag.id!==e.pointerId)return;const t=e.target.closest?e.target.closest('[data-k]'):null;drag={x:e.clientX,y:e.clientY,k:t?t.getAttribute('data-k'):null,mv:false,id:e.pointerId};try{st.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dx)+Math.abs(dy)<10)return;drag.mv=true;const sc=400/(st.clientWidth||400);S.rot.y+=dx*.011*sc;S.rot.p+=dy*.011*sc;drag.x=e.clientX;drag.y=e.clientY;drawStage()});
+st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.mv&&d.k)tap(d.k)});
+st.addEventListener('pointercancel',()=>{drag=null});
+
+setInterval(()=>{if(S&&S.pane==='find'){const fd=S.fd;if(!FS[fd.i]||fd.ok)return;if(!fd.last)fd.last=Date.now();const idle=(Date.now()-fd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(fd.hint||0)){fd.hint=lv;drawAll()}return}
+ if(!S||S.pane!=='ask')return;const z=S.qz[S.tab],rd=z&&z.redo;if(!rd||rd.ok||z.ans[z.i]!=null)return;
+ if(!rd.last)rd.last=Date.now();const idle=(Date.now()-rd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(rd.hint||0)){rd.hint=lv;drawAll()}},1000);
+const H=window.claude&&window.claude.hot;
+const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(S.tab!=='count'&&S.tab!=='rel')S.tab='count';if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
+if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
+}
+</script>
+</body>
+</html>
