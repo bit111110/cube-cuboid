@@ -450,8 +450,8 @@ function drawAll(){
 }
 
 // ===== 展開圖和表面積 =====
-const NETROT={y:-0.35,p:1.05};
-const defRot=()=>S.tab==='net'||(S.tab==='area'&&S.pane==='flat')?{y:NETROT.y,p:NETROT.p}:{y:DEF.rot.y,p:DEF.rot.p};
+const NETROT={y:-0.35,p:1.05},TOPV={y:0,p:Math.PI/2-0.001};
+const defRot=()=>S.tab==='area'&&S.pane==='flat'?{y:0,p:Math.PI/2-0.001}:S.tab==='net'?{y:NETROT.y,p:NETROT.p}:{y:DEF.rot.y,p:DEF.rot.p};
 const nrm=v=>{const L=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])||1;return[v[0]/L,v[1]/L,v[2]/L]};
 function rotA(p,a,b,t){const k=nrm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),v=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],c=Math.cos(t),s=Math.sin(t),d=k[0]*v[0]+k[1]*v[1]+k[2]*v[2],cr=[k[1]*v[2]-k[2]*v[1],k[2]*v[0]-k[0]*v[2],k[0]*v[1]-k[1]*v[0]];return[0,1,2].map(i=>a[i]+v[i]*c+cr[i]*s+k[i]*d*(1-c))}
 const cent=pts=>[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
@@ -493,10 +493,12 @@ const NETS={
  box:boxNet(QD,cutTree(cutsFor(CROSS)).tree),
  cube4:gridNet([[1,1],[1,0],[0,1],[2,1],[1,2],[1,3]],L6,4,0)};
 const NVIEW=[['cross','正方體（十字形）'],['n132','正方體（另一種）'],['n222','正方體（階梯形）'],['box','長方體']];
-function renderNet(N,u,o){o=o||{};const P=netPos(N,u),rot=S.rot,c1=Math.cos(rot.y),s1=Math.sin(rot.y),c2=Math.cos(rot.p),s2=Math.sin(rot.p);
+function renderNet(N,u,o){o=o||{};const P=netPos(N,u),rot=o.rot||S.rot,c1=Math.cos(rot.y),s1=Math.sin(rot.y),c2=Math.cos(rot.p),s2=Math.sin(rot.p);
  const all=[].concat.apply([],P),cc=cent(all),sc=165/N.R;
  const pr=p=>{const x=p[0]-cc[0],y=p[1]-cc[1],z=p[2]-cc[2],x1=x*c1+z*s1,z1=-x*s1+z*c1;return{x:200+x1*sc,y:200-(y*c2-z1*s2)*sc,z:y*s2+z1*c2}};
  const F=P.map((pts,i)=>{const q=pts.map(pr);return{i:i,q:q,z:q.reduce((a,b)=>a+b.z,0)/4}}).sort((a,b)=>a.z-b.z);
+ if(o.fit){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;F.forEach(f=>f.q.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}));
+  const k=Math.min(380/Math.max(x1-x0,1),380/Math.max(y1-y0,1)),mx=(x0+x1)/2,my=(y0+y1)/2;F.forEach(f=>f.q.forEach(p=>{p.x=200+(p.x-mx)*k;p.y=200+(p.y-my)*k}))}
  let out='';F.forEach(f=>{const cls=o.cls?o.cls(f.i):'',pt=f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
   out+=`<polygon points="${pt}" class="nf ${cls}"${o.tap?` data-k="n${f.i}"`:''}/>`;
   const t=o.text?o.text(f.i):[N.faces[f.i].lab];const cx=f.q.reduce((a,b)=>a+b.x,0)/4,cy=f.q.reduce((a,b)=>a+b.y,0)/4;
@@ -576,9 +578,9 @@ ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，
  else if(tr.length&&q===1)out+='<div class="warn">不對喔，再把上、下兩個長方形點一次，把大長方形的 42 加上它們。</div>';
  return out}
 function stageBand(z){bandFix(z);
- if(!z.merged){const N=NETS.band,miss=z.hint>1?BSIDE.find(i=>z.bsel.indexOf(i)<0):null;return renderNet(N,0,{tap:true,cls:i=>z.bsel.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h]}})}
+ if(!z.merged){const N=NETS.band,miss=z.hint>1?BSIDE.find(i=>z.bsel.indexOf(i)<0):null;return renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>z.bsel.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h]}})}
  const N=NETS.bandM,miss=z.hint>1&&z.bq===1?[1,2].find(i=>z.bend.indexOf(i)<0):null;
- return renderNet(N,0,{tap:true,cls:i=>i===0?'p0':z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','（5＋2＋5＋2）×3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
+ return renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>i===0?'p0':z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','長 5＋2＋5＋2＝14，高 3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
 function tapBand(k,z){bandFix(z);if(k[0]!=='n'||z.bans[1]!=null)return;const n=+k.slice(1);
  if(!z.merged){z.bmsg='';if(BSIDE.indexOf(n)<0){z.bmsg='這個面不在中間那一排，它的形狀和另外 4 個不一樣喔。'}else if(z.bsel.indexOf(n)<0){z.bsel.push(n);z.last=Date.now();z.hint=0}return}
  if(z.bq===1&&n>0&&z.bend.indexOf(n)<0){z.bend.push(n);z.last=Date.now();z.hint=0}}
@@ -655,7 +657,7 @@ function stageNetArea(){const sv=$('#stage');
  if(S.pane==='solid'&&z.i>=list.length){sv.innerHTML=render({d:[5,2,3],rot:S.rot,mode:'static',hidden:true,labels:false});return}
  if(st&&st.band&&z.i<list.length){sv.innerHTML=stageBand(z);return}
  const miss=z.hint>1?arMissing(st,z)[0]:null;
- if(st.net){const N=NETS[st.net];sv.innerHTML=renderNet(N,0,{tap:true,cls:i=>z.add.indexOf('n'+i)>=0?'added':z.taps.indexOf('n'+i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return z.taps.indexOf('n'+i)>=0?[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]:[f.lab,f.w+'×'+f.h]}});return}
+ if(st.net){const N=NETS[st.net];sv.innerHTML=renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>z.add.indexOf('n'+i)>=0?'added':z.taps.indexOf('n'+i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return z.taps.indexOf('n'+i)>=0?[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]:[f.lab,f.w+'×'+f.h]}});return}
  sv.innerHTML=render({d:st.d,rot:S.rot,mode:'redo',kind:'f',marked:z.taps,noNum:true,hidden:true,labels:false,dimLab:true,faceText:j=>{if(z.taps.indexOf('f'+j)<0)return null;const wh=faceWH(j,st.d);return wh[0]+'×'+wh[1]+'＝'+wh[0]*wh[1]},hint:miss!=null?'f'+miss:null});}
 function barsNetArea(){
  $('#dims').innerHTML='';
@@ -667,7 +669,7 @@ function barsNetArea(){
   else{const q=S.pane==='ask'?curQ():null,z=S.qz.net,pul=(q&&z&&z.redo&&!z.redo.ok&&z.redo.hint>1)||(cut&&c.step===2&&c.hint>1);$('#viewbar').innerHTML=foldBar(S.nu,pul)}
   return}
  $('#shapebar').innerHTML=`<p class="note" style="margin:4px">${S.pane==='flat'?'點展開圖的面，看看它的面積。':'點立體圖形的面，看看它的面積，可以轉動來看。'}</p>`;
- $('#viewbar').innerHTML='<button data-act="reset">轉回原來</button>';}
+ $('#viewbar').innerHTML=S.pane==='flat'?'':'<button data-act="reset">轉回原來</button>';}
 
 function tap(k){
  if(S.tab==='area'){const list=AR[S.pane],z=arZ(),st=list[z.i];if(!st||z.ans[z.i]!=null)return;if(st.band){tapBand(k,z);drawAll();return}if(k[0]!==(st.net?'n':'f'))return;
@@ -745,6 +747,7 @@ st.addEventListener('pointerdown',e=>{if(drag&&drag.mv&&drag.id!==e.pointerId)re
  const fd=z&&k&&k[0]==='n'&&z.taps.indexOf(k)>=0&&z.add.indexOf(k)<0&&z.ans[z.i]==null?k:null;
  drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:k,mv:false,id:e.pointerId,fd:fd};try{st.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dx)+Math.abs(dy)<10)return;drag.mv=true;
+ if(S.tab==='area'&&S.pane==='flat'&&!drag.fd)return;
  if(drag.fd){const z=flatZ(),N=NETS[AR.flat[z.i].net],f=N.faces[+drag.fd.slice(1)];ghost.textContent=f.lab+'　'+f.w*f.h;const dz=$('#dropzone'),over=dzAt(e.clientX,e.clientY);if(dz)dz.classList.toggle('over',!!over);ghost.hidden=false;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';return}const sc=400/(st.clientWidth||400);S.rot.y+=dx*.011*sc;S.rot.p+=dy*.011*sc;drag.x=e.clientX;drag.y=e.clientY;drawStage()});
 st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;ghost.hidden=true;
  if(d.fd&&d.mv){const z=flatZ();if(z&&dzAt(e.clientX,e.clientY)&&z.add.indexOf(d.fd)<0){z.add.push(d.fd);z.last=Date.now();z.hint=0}drawAll();return}
