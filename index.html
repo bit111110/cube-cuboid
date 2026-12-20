@@ -102,7 +102,11 @@ td.q{color:var(--mute)}
 .nf.p0{fill:#bcd2ff}.nf.p1{fill:#ffe08a}.nf.p2{fill:#b9ecd0}
 :root[data-theme=dark] .nf.p0{fill:#3a5aa8}:root[data-theme=dark] .nf.p1{fill:#8a6d1c}:root[data-theme=dark] .nf.p2{fill:#2c7553}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nf.p0{fill:#3a5aa8}:root:not([data-theme=light]) .nf.p1{fill:#8a6d1c}:root:not([data-theme=light]) .nf.p2{fill:#2c7553}}
-.nf.mk{fill:var(--sun)}
+.nf.mk{fill:var(--sun)}.nf.added{fill:var(--line);fill-opacity:.6}
+.dz{min-height:64px;border:3px dashed var(--band);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);font-size:20px}
+.dz.over{background:#fff6d6;border-style:solid}
+.chip2{min-height:44px;padding:4px 10px;background:var(--sun);border-color:var(--sun);color:#141a2e;font-size:18px}
+#ghost{position:fixed;pointer-events:none;z-index:9;background:var(--sun);color:#141a2e;font:900 20px "Noto Sans TC",sans-serif;padding:8px 14px;border-radius:12px;transform:translate(-50%,-130%);box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .gc{fill:var(--bg);stroke:var(--line);stroke-width:2;stroke-dasharray:6 4}.gc.on{fill:var(--sun);stroke:var(--coral);stroke-width:3;stroke-dasharray:none}
 .lt{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:4;paint-order:stroke}
 .warnt{font:900 18px "Noto Sans TC",sans-serif;fill:var(--coral);text-anchor:middle;stroke:var(--bg);stroke-width:5;paint-order:stroke}
@@ -183,7 +187,7 @@ const share=(e,k)=>{const x=EDGES[e],y=EDGES[k];return x.a===y.a||x.a===y.b||x.b
 const KIND={v:{t:'頂點',n:8},e:{t:'邊',n:12},f:{t:'面',n:6}};
 const SH={cube:'正方體',cuboid:'長方體'};
 const INS={v:'點一下每一個頂點做記號。被擋住的頂點，可以點虛線上的圓圈，或把圖形轉過來再點。',e:'點一下每一個邊做記號，數過的邊會變紅色。虛線是看不到的邊，也要數喔。',f:'點一下每一個面做記號。背面和底下的面點不到，要把圖形轉過來才點得到。'};
-const DEF={tab:'count',shape:'cube',dims:[5,2,3],rot:{y:-0.6,p:0.45},labels:true,hidden:true,kind:'v',marked:[],note:'',done:{cube:{},cuboid:{}},rk:'f',sel:null,pane:'do',qz:{count:{i:0,ans:[],first:[],tried:[],redo:null},rel:{i:0,ans:[],first:[],tried:[],redo:null},net:{i:0,ans:[],first:[],tried:[],redo:null}},fd:{i:0,marked:[],ok:false,msg:'',last:0,hint:0,sel:null,pick:{},chk:false},nv:'cross',nu:0,cut:{step:0,cells:[],phase:'grid',ok:null,u:0,msg:'',last:0,hint:0,prev:[],cand:0,folded:{},ans:null,first:null,tried:[],pick:{},chk:false},ar:{flat:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},solid:{i:0,taps:[],ans:[],first:[],tried:[],last:0,hint:0},sum:{pick:{},chk:false}}};
+const DEF={tab:'count',shape:'cube',dims:[5,2,3],rot:{y:-0.6,p:0.45},labels:true,hidden:true,kind:'v',marked:[],note:'',done:{cube:{},cuboid:{}},rk:'f',sel:null,pane:'do',qz:{count:{i:0,ans:[],first:[],tried:[],redo:null},rel:{i:0,ans:[],first:[],tried:[],redo:null},net:{i:0,ans:[],first:[],tried:[],redo:null}},fd:{i:0,marked:[],ok:false,msg:'',last:0,hint:0,sel:null,pick:{},chk:false},nv:'cross',nu:0,cut:{step:0,cells:[],phase:'grid',ok:null,u:0,msg:'',last:0,hint:0,prev:[],cand:0,folded:{},ans:null,first:null,tried:[],pick:{},chk:false},ar:{flat:{i:0,taps:[],add:[],ans:[],first:[],tried:[],last:0,hint:0},solid:{i:0,taps:[],add:[],ans:[],first:[],tried:[],last:0,hint:0},sum:{pick:{},chk:false}}};
 let S;
 const dimsOf=sh=>sh==='cube'?[3,3,3]:S.dims.slice();
 
@@ -535,7 +539,7 @@ function rectNet(rects,root){const faces=rects.map(r=>({p:[[r[0],0,r[1]],[r[0]+r
   for(const za of[A[1],A[1]+A[3]])for(const zb of[B[1],B[1]+B[3]])if(za===zb&&(za===A[1])!==(zb===B[1])){const x1=lo(A[0],B[0]),x2=hi(A[0]+A[2],B[0]+B[2]);if(x2>x1)return[[x1,0,za],[x2,0,za]]}return null};
  while(q.length){const i=q.shift();rects.forEach((r,j)=>{if(seen.indexOf(j)>=0)return;const s=share(rects[i],r);if(s){hinge[j]={c:j,p:i,a:s[0],b:s[1]};seen.push(j);q.push(j)}})}
  return finishNet({faces:faces,hinge:hinge,fold:true})}
-const CAND=[NETS.box,(()=>{const N=rectNet([[0,0,5,3],[0,3,5,2],[0,-2,5,2],[-2,0,2,3],[5,0,2,3],[1,-7,3,5]],0);N.gap=true;return N})(),boxNet(QD,cutTree(cutsFor([[1,2],[2,0],[0,3],[1,4],[1,5]])).tree)];
+const CAND=[boxNet(QD,cutTree(cutsFor(CROSS)).tree),(()=>{const N=rectNet([[0,0,5,3],[0,3,5,2],[0,-2,5,2],[-2,0,2,3],[5,0,2,3],[1,-7,3,5]],0);N.gap=true;return N})(),boxNet(QD,cutTree(cutsFor([[1,2],[2,0],[0,3],[1,4],[1,5]])).tree)];
 CAND.forEach(N=>N.faces.forEach(f=>{f.lab=''}));
 const cutCells=()=>S.cut.cells.map(i=>[i%GW,Math.floor(i/GW)]);
 function cutNet(){const cells=cutCells();let root=0,best=-1;cells.forEach((c,i)=>{const d=cells.filter(e=>Math.abs(e[0]-c[0])+Math.abs(e[1]-c[1])===1).length;if(d>best){best=d;root=i}});const N=gridNet(cells,cells.map(()=>''),1,root);return N}
@@ -573,28 +577,34 @@ function panelNetDo(){const k=S.nv,N=NETS[k];
 <p class="note">展開圖有很多種，剪法不一樣，攤開的樣子就不一樣。按「自己剪」試試看。</p>`;}
 // 表面積
 const AR={flat:[
- {net:'cube4',need:'all',unit:'公分',task:'這是邊長 4 公分的正方體的展開圖。點一點每一個面，看看它的面積。',q:'6 個面的面積加起來，就是正方體的表面積。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
- {net:'box',need:'all',unit:'公分',task:'這是長方體的展開圖（長 5、寬 3、高 2 公分）。點一點每一個面，看看它的面積。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋10＋10＋6＋6＝62。相對的兩個面一樣大，也可以算（15＋10＋6）×2＝62。',h:'還有面沒點到喔，6 個面都要點。'}],
+ {net:'cube4',need:'all',unit:'公分',task:'這是邊長 4 公分的正方體的展開圖。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'6 個面的面積加起來，就是正方體的表面積。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
+ {net:'box',need:'all',unit:'公分',task:'這是長方體的展開圖（長 5、寬 3、高 2 公分）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋10＋10＋6＋6＝62。相對的兩個面一樣大，也可以算（15＋10＋6）×2＝62。',h:'還有面沒點到喔，6 個面都要點。'}],
  solid:[
  {d:[7,7,7],need:'one',unit:'公分',task:'這是邊長 7 公分的正方體。點一個面，看看它的面積。',q:'正方體的 6 個面一樣大。這個正方體的表面積是幾平方公分？',c:['49','294','343'],a:1,why:'7×7＝49，49×6＝294。正方體表面積＝邊長×邊長×6。',h:'在左邊的正方體上，點任何一個面都可以。'},
  {d:[5,2,3],need:'three',unit:'公分',task:'這是長 5、寬 3、高 2 公分的長方體。點上面、前面、右面各一個面，看看它們的面積。',q:'相對的兩個面一樣大。這個長方體的表面積是幾平方公分？',c:['31','62','60'],a:1,why:'上面 15、前面 10、右面 6，（15＋10＋6）×2＝62 平方公分。',h:'要點三個不同方向的面：上面、前面、右面。'},
  {d:[5,10,5],need:'three',unit:'公尺',task:'這個長方體長 5、寬 5、高 10 公尺。點上面、前面、右面各一個面。',q:'這個長方體的表面積是幾平方公尺？',c:['150','250','500'],a:1,why:'上下兩面 5×5×2＝50，四個側面 5×10×4＝200，50＋200＝250 平方公尺。',h:'要點三個不同方向的面：上面、前面、右面。'}]};
 const arZ=()=>S.ar[S.pane];
-function arNeedOk(st,z){if(st.need==='all')return z.taps.length===6;if(st.need==='one')return z.taps.length>=1;
+function arNeedOk(st,z){if(st.need==='all')return z.taps.length===6&&(!st.net||z.add.length===6);if(st.need==='one')return z.taps.length>=1;
  const ax={};z.taps.forEach(k=>{ax[FACES[+k.slice(1)].n.findIndex(c=>c!==0)]=1});return Object.keys(ax).length===3}
-function arMissing(st,z){if(st.net){const N=NETS[st.net];return N.faces.map((f,i)=>i).filter(i=>z.taps.indexOf('n'+i)<0)}
+function arMissing(st,z){if(st.net){const N=NETS[st.net],a=N.faces.map((f,i)=>i).filter(i=>z.taps.indexOf('n'+i)<0);return a.length?a:N.faces.map((f,i)=>i).filter(i=>z.add.indexOf('n'+i)<0)}
  const g=geo(st.d,S.rot),ax={};z.taps.forEach(k=>{ax[FACES[+k.slice(1)].n.findIndex(c=>c!==0)]=1});
  return FACES.map((f,j)=>j).filter(j=>g.vis[j]&&!ax[FACES[j].n.findIndex(c=>c!==0)])}
+function dropZone(st,z){const N=NETS[st.net],ar=k=>{const f=N.faces[+k.slice(1)];return f.w*f.h},tot=z.add.reduce((s,k)=>s+ar(k),0);
+ const ch=z.add.map(k=>`<button class="chip2" data-act="arem" data-v="${k}" aria-label="拿回${N.faces[+k.slice(1)].lab}面">${N.faces[+k.slice(1)].lab}　${ar(k)}</button>`).join('<b>＋</b>');
+ const full=z.add.length===6;
+ return `<h3>加法區</h3><p class="note" style="margin:0 0 4px">${z.taps.length<6?'先把 6 個面都點一次，再把每個面拖到這裡。':'用手指按住左邊黃色的面，拖到這個框裡放開。放錯可以點一下拿回去。'}</p>
+<div id="dropzone" class="dz">${ch||'<span class="note">把面拖到這裡</span>'}${full?`<b>＝ ${tot}</b>`:''}</div>
+${full?`<div class="ok">${st.net==='cube4'?'6 個 16 加起來，也就是 16×6＝96。':'相對的兩個面一樣大：（15＋10＋6）×2＝62。'}</div>`:`<p class="note">已經放進 ${z.add.length} 個面，還差 ${6-z.add.length} 個。</p>`}`}
 function panelArea(){const list=AR[S.pane],z=arZ();
  if(S.pane==='solid'&&z.i>=list.length)return gSum('area',ASUM,[[0],[1],[2],[3,4]],S.ar.sum,'表面積就是所有面的面積總和，也就是展開圖的面積。正方體表面積＝邊長×邊長×6；長方體表面積＝（上面＋前面＋右面）×2。')+'<div class="row" style="margin-top:8px"><button data-act="arestart">從頭再做一次</button></div>';
  if(z.i>=list.length)return `<div class="ok"><b>平面算完成了！</b>展開圖 6 個面的面積加起來，就是表面積。接著按「立體算」，在立體圖形上算算看。</div><div class="row"><button class="pri" data-act="pane" data-v="solid">去立體算</button><button data-act="arestart">再做一次</button></div>`;
  const st=list[z.i],ok=arNeedOk(st,z),an=z.ans[z.i],done=an!=null,lock=done||!ok;
  let box='';
  if(done)box=`<div class="ok"><b>${z.first[z.i]===st.a?'答對了！':'這次答對了！'}</b> ${st.why}</div><div class="row"><button class="pri" data-act="anext">${z.i===list.length-1?(S.pane==='solid'?'做總結':'完成'):'下一題'}</button></div>`;
- else if(!ok)box=`${z.tried.length?`<div class="warn"><b>「${st.c[z.tried[z.tried.length-1]]}」不對喔。</b>回到左邊，${st.need==='all'?'把 6 個面再點一次':'再點一點'}，看看每個面的面積，再回答一次。</div>`:''}<div class="counter"><span>已經點了</span><b>${z.taps.length}</b><span>個面</span></div>${z.hint?`<div class="hintbox"><b>提示：</b>${st.h}${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}<p class="note">點完以後，答案的按鈕就會打開。</p>`;
+ else if(!ok)box=`${z.tried.length?`<div class="warn"><b>「${st.c[z.tried[z.tried.length-1]]}」不對喔。</b>回到左邊，${st.need==='all'?'把 6 個面再點一次'+(st.net?'、再拖到加法區':''):'再點一點'}，看看每個面的面積，再回答一次。</div>`:''}<div class="counter"><span>已經點了</span><b>${z.taps.length}</b><span>個面</span></div>${z.hint?`<div class="hintbox"><b>提示：</b>${st.net&&z.taps.length===6?'把左邊黃色的面，用手指按住，拖到右邊的「加法區」放開。':st.h}${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}<p class="note">點完以後，答案的按鈕就會打開。</p>`;
  else if(z.tried.length)box='<div class="ok"><b>點完了！</b>看看左邊每個面的面積，再回答一次。</div>';
  return `<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${list.length} 題${S.pane==='solid'?'（最後還有總結）':''}</p><div class="prog"><i style="width:${(z.i/list.length*100).toFixed(1)}%"></i></div>
-<p class="ins">${st.task}</p><p class="qt">${st.q}</p>
+<p class="ins">${st.task}</p>${st.net?dropZone(st,z):''}<p class="qt">${st.q}</p>
 <div class="ch">${st.c.map((c,i)=>{const w=z.tried.indexOf(i)>=0;return `<button data-act="aans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===st.a?'right':w?'wrong':''}">${c}</button>`}).join('')}</div>${box}`;}
 function stageNetArea(){const sv=$('#stage');
  if(S.tab==='net'){
@@ -608,7 +618,7 @@ function stageNetArea(){const sv=$('#stage');
  const list=AR[S.pane],z=arZ(),st=list[Math.min(z.i,list.length-1)];
  if(S.pane==='solid'&&z.i>=list.length){sv.innerHTML=render({d:[5,2,3],rot:S.rot,mode:'static',hidden:true,labels:false});return}
  const miss=z.hint>1?arMissing(st,z)[0]:null;
- if(st.net){const N=NETS[st.net];sv.innerHTML=renderNet(N,0,{tap:true,cls:i=>z.taps.indexOf('n'+i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return z.taps.indexOf('n'+i)>=0?[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]:[f.lab,f.w+'×'+f.h]}});return}
+ if(st.net){const N=NETS[st.net];sv.innerHTML=renderNet(N,0,{tap:true,cls:i=>z.add.indexOf('n'+i)>=0?'added':z.taps.indexOf('n'+i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return z.taps.indexOf('n'+i)>=0?[f.lab,f.w+'×'+f.h+'＝'+f.w*f.h]:[f.lab,f.w+'×'+f.h]}});return}
  sv.innerHTML=render({d:st.d,rot:S.rot,mode:'redo',kind:'f',marked:z.taps,noNum:true,hidden:true,labels:false,dimLab:true,faceText:j=>{if(z.taps.indexOf('f'+j)<0)return null;const wh=faceWH(j,st.d);return wh[0]+'×'+wh[1]+'＝'+wh[0]*wh[1]},hint:miss!=null?'f'+miss:null});}
 function barsNetArea(){
  $('#dims').innerHTML='';
@@ -624,7 +634,7 @@ function barsNetArea(){
 
 function tap(k){
  if(S.tab==='area'){const list=AR[S.pane],z=arZ(),st=list[z.i];if(!st||z.ans[z.i]!=null)return;if(k[0]!==(st.net?'n':'f'))return;
-  if(arNeedOk(st,z)&&st.need!=='three')return;if(z.taps.indexOf(k)<0){z.taps.push(k);z.last=Date.now();z.hint=0}drawAll();return}
+  if(arNeedOk(st,z)&&st.need!=='three')return;if(z.taps.indexOf(k)<0){z.taps.push(k);z.last=Date.now();z.hint=0}else if(st.net&&z.add.indexOf(k)<0){z.add.push(k);z.last=Date.now();z.hint=0}drawAll();return}
  if(S.tab==='net'){if(S.pane!=='cut')return;const c=S.cut;if(c.step>1||c.phase==='fold'||k[0]!=='g')return;const n=+k.slice(1),i=c.cells.indexOf(n);if(i>=0)c.cells.splice(i,1);else c.cells.push(n);c.msg='';c.last=Date.now();c.hint=0;drawAll();return}
  if(S.pane==='find'){const fd=S.fd,st=FS[fd.i];
   if(!st){if(k[0]==='f'){const n=+k.slice(1);fd.sel=fd.sel===n?null:n;drawAll()}return}
@@ -669,8 +679,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='crestart'){S.cut=JSON.parse(JSON.stringify(DEF.cut));S.cut.last=Date.now();S.nu=0;S.rot={y:NETROT.y,p:NETROT.p}}
  else if(a==='gpick'){const st=b.dataset.s==='net'?S.cut:S.ar.sum;st.pick[b.dataset.i]=+v;st.chk=false}
  else if(a==='gcheck'){(b.dataset.s==='net'?S.cut:S.ar.sum).chk=true}
- else if(a==='aans'){const list=AR[S.pane],z=arZ(),st=list[z.i],c=+v;if(st&&z.ans[z.i]==null&&arNeedOk(st,z)&&z.tried.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;if(c===st.a)z.ans[z.i]=c;else{z.tried.push(c);z.taps=[];z.last=Date.now();z.hint=0}}}
- else if(a==='anext'){const z=arZ();z.i++;z.taps=[];z.tried=[];z.last=Date.now();z.hint=0;S.rot=defRot()}
+ else if(a==='aans'){const list=AR[S.pane],z=arZ(),st=list[z.i],c=+v;if(st&&z.ans[z.i]==null&&arNeedOk(st,z)&&z.tried.indexOf(c)<0){if(z.first[z.i]==null)z.first[z.i]=c;if(c===st.a)z.ans[z.i]=c;else{z.tried.push(c);z.taps=[];z.add=[];z.last=Date.now();z.hint=0}}}
+ else if(a==='arem'){const z=arZ(),i=z.add.indexOf(v);if(i>=0&&z.ans[z.i]==null)z.add.splice(i,1)}
+ else if(a==='anext'){const z=arZ();z.i++;z.taps=[];z.add=[];z.tried=[];z.last=Date.now();z.hint=0;S.rot=defRot()}
  else if(a==='arestart'){S.ar=JSON.parse(JSON.stringify(DEF.ar));S.pane='flat';S.rot=defRot()}
  else if(a==='fcheck'){const fd=S.fd,st=FS[fd.i];if(st&&!fd.ok){const keys=fsKeys(st),bad=fd.marked.filter(k=>keys.indexOf(k)<0),miss=keys.filter(k=>fd.marked.indexOf(k)<0);
   if(!bad.length&&!miss.length){fd.ok=true;fd.hint=0}else{const w=st.k==='f'?'面':'邊';fd.msg=(bad.length?`你點的${w}裡，有 ${bad.length} 個不對（${bad.map(kName).join('、')}），再點一次可以取消。`:'')+(miss.length?`還有沒找到的${w}，轉一轉再找找看。`:'')}}}
@@ -687,10 +698,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  drawAll();});
 
 const st=$('#stage');let drag=null;
-st.addEventListener('pointerdown',e=>{if(drag&&drag.mv&&drag.id!==e.pointerId)return;const t=e.target.closest?e.target.closest('[data-k]'):null;drag={x:e.clientX,y:e.clientY,k:t?t.getAttribute('data-k'):null,mv:false,id:e.pointerId};try{st.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dx)+Math.abs(dy)<10)return;drag.mv=true;const sc=400/(st.clientWidth||400);S.rot.y+=dx*.011*sc;S.rot.p+=dy*.011*sc;drag.x=e.clientX;drag.y=e.clientY;drawStage()});
-st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.mv&&d.k)tap(d.k)});
-st.addEventListener('pointercancel',()=>{drag=null});
+const ghost=document.createElement('div');ghost.id='ghost';ghost.hidden=true;document.body.appendChild(ghost);
+const flatZ=()=>S.tab==='area'&&S.pane==='flat'?arZ():null;
+const dzAt=(x,y)=>{ghost.hidden=true;const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#dropzone'):null};
+st.addEventListener('pointerdown',e=>{if(drag&&drag.mv&&drag.id!==e.pointerId)return;const t=e.target.closest?e.target.closest('[data-k]'):null,k=t?t.getAttribute('data-k'):null,z=flatZ();
+ const fd=z&&k&&k[0]==='n'&&z.taps.indexOf(k)>=0&&z.add.indexOf(k)<0&&z.ans[z.i]==null?k:null;
+ drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,k:k,mv:false,id:e.pointerId,fd:fd};try{st.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+st.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.abs(dx)+Math.abs(dy)<10)return;drag.mv=true;
+ if(drag.fd){const z=flatZ(),N=NETS[AR.flat[z.i].net],f=N.faces[+drag.fd.slice(1)];ghost.textContent=f.lab+'　'+f.w*f.h;const dz=$('#dropzone'),over=dzAt(e.clientX,e.clientY);if(dz)dz.classList.toggle('over',!!over);ghost.hidden=false;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';return}const sc=400/(st.clientWidth||400);S.rot.y+=dx*.011*sc;S.rot.p+=dy*.011*sc;drag.x=e.clientX;drag.y=e.clientY;drawStage()});
+st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;ghost.hidden=true;
+ if(d.fd&&d.mv){const z=flatZ();if(z&&dzAt(e.clientX,e.clientY)&&z.add.indexOf(d.fd)<0){z.add.push(d.fd);z.last=Date.now();z.hint=0}drawAll();return}
+ if(!d.mv&&d.k)tap(d.k)});
+st.addEventListener('pointercancel',()=>{drag=null;ghost.hidden=true});
 
 function foldDone(){if(S.tab==='net'&&S.pane==='cut'&&S.cut.step===2&&S.nu>=0.99&&!S.cut.folded[S.cut.cand]){S.cut.folded[S.cut.cand]=1;drawAll();return}if(S.tab==='net'&&S.pane==='ask'){const z=S.qz.net,q=curQ();if(z&&z.redo&&!z.redo.ok&&q&&S.nu>=0.99){z.redo.ok=true;drawAll()}}}
 document.addEventListener('input',e=>{if(e.target.id!=='fold')return;const x=+e.target.value/100;if(S.tab==='net'&&S.pane==='cut'&&S.cut.step<2&&S.cut.phase==='fold')S.cut.u=x;else S.nu=x;drawStage();foldDone()});
@@ -701,7 +720,7 @@ setInterval(()=>{if(S&&S.pane==='find'){const fd=S.fd;if(!FS[fd.i]||fd.ok)return
  if(!S||S.pane!=='ask')return;const z=S.qz[S.tab],rd=z&&z.redo;if(!rd||rd.ok||z.ans[z.i]!=null)return;
  if(!rd.last)rd.last=Date.now();const idle=(Date.now()-rd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(rd.hint||0)){rd.hint=lv;drawAll()}},1000);
 const H=window.claude&&window.claude.hot;
-const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';if(S.cut&&!S.cut.cells)S.cut=null;['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
+const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';if(S.cut&&!S.cut.cells)S.cut=null;if(S.ar&&S.ar.flat&&!S.ar.flat.add){S.ar.flat.add=[];S.ar.solid.add=[]}['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
 if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
 }
 </script>
