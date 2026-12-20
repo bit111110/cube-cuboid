@@ -142,6 +142,11 @@ table{font-size:16px}th,td{padding:5px}
 .ch button{font-size:20px;min-height:54px}
 .qt{font-size:21px;margin:4px 0 10px}
 #stage{flex:1 1 auto}
+.panel{display:flex;flex-direction:column}
+#pad{flex:1 0 240px;display:flex;flex-direction:column;margin-top:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad[hidden]{display:none}
+.padbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.padbar b{margin-right:4px}.padbar button{min-height:44px;padding:4px 12px;font-size:16px}
+#padc{flex:1 1 auto;min-height:220px;width:100%;display:block;background:var(--bg);border:2px solid var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 @media(min-width:760px){
  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  main{flex:1 1 0;min-height:0;width:100%}
@@ -164,7 +169,8 @@ table{font-size:16px}th,td{padding:5px}
 <p class="hint" id="hint">用手指在圖上拖曳，就可以轉動立體圖形。</p>
 <div class="bar" id="viewbar" style="margin-top:6px"></div>
 </div>
-<aside class="panel" id="panel"></aside>
+<aside class="panel" id="side"><div id="panel"></div>
+<div id="pad" hidden><div class="padbar"><b>計算區</b><button data-pad="ink" aria-pressed="true">黑筆</button><button data-pad="#1f4fd8" aria-pressed="false">藍筆</button><button data-pad="#e0301e" aria-pressed="false">紅筆</button><button data-pad="eraser" aria-pressed="false">橡皮擦</button><button data-pad="clear">清除</button></div><canvas id="padc" aria-label="計算用的小畫板"></canvas></div></aside>
 </section>
 </main>
 <script>
@@ -448,6 +454,7 @@ function drawAll(){
  const P=PANES();
  $('#panel').innerHTML=`<div class="pane">${P.map(x=>`<button data-act="pane" data-v="${x[0]}" aria-pressed="${S.pane===x[0]}">${x[1]}</button>`).join('')}</div>`+(S.tab==='area'?panelArea():S.pane==='ask'?panelAsk():S.pane==='find'?panelFind():S.pane==='cut'?panelCut():S.tab==='net'?panelNetDo():S.tab==='count'?panelCount():panelRel());
  $('#hint').textContent=S.pane==='find'?'可以用手指拖曳轉動圖形，再點面或邊。':S.pane==='ask'?'答題時可以用手指拖曳轉動圖形。答錯時，要在圖上動手點一點。':'用手指在圖上拖曳，就可以轉動立體圖形。';
+ if(typeof padSync==='function')padSync();
  if((window.pageYOffset||0)!==sy)window.scrollTo(0,sy);
 }
 
@@ -840,6 +847,27 @@ setInterval(()=>{if(!S)return;const lv=o=>{if(!o.last)o.last=Date.now();const id
 setInterval(()=>{if(S&&S.pane==='find'){const fd=S.fd;if(!FS[fd.i]||fd.ok)return;if(!fd.last)fd.last=Date.now();const idle=(Date.now()-fd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(fd.hint||0)){fd.hint=lv;drawAll()}return}
  if(!S||S.pane!=='ask')return;const z=S.qz[S.tab],rd=z&&z.redo;if(!rd||rd.ok||z.ans[z.i]!=null)return;
  if(!rd.last)rd.last=Date.now();const idle=(Date.now()-rd.last)/1000,lv=idle>=24?2:idle>=12?1:0;if(lv!==(rd.hint||0)){rd.hint=lv;drawAll()}},1000);
+// 計算區小畫板
+const pad={strokes:[],key:'',tool:'ink',cur:null};
+const cv=$('#padc'),cx=cv.getContext('2d');
+const inkColor=()=>getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#141a2e';
+function padSize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);padRedraw()}
+function segStyle(s){cx.globalCompositeOperation=s.er?'destination-out':'source-over';cx.strokeStyle=s.er?'#000':s.c==='ink'?inkColor():s.c;cx.lineWidth=s.er?24:3.2;cx.lineCap='round';cx.lineJoin='round'}
+function drawStroke(s){const p=s.p;if(!p.length)return;cx.save();segStyle(s);cx.beginPath();cx.moveTo(p[0][0],p[0][1]);
+ if(p.length===1)cx.lineTo(p[0][0]+0.1,p[0][1]+0.1);else{for(let i=1;i<p.length-1;i++){cx.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2)}const L=p[p.length-1];cx.lineTo(L[0],L[1])}cx.stroke();cx.restore()}
+function padRedraw(){cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore();pad.strokes.forEach(drawStroke)}
+const ptOf=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const s={c:pad.tool,er:pad.tool==='eraser',p:[ptOf(e)],id:e.pointerId};pad.cur=s;pad.strokes.push(s);drawStroke(s)});
+cv.addEventListener('pointermove',e=>{const s=pad.cur;if(!s||s.id!==e.pointerId)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ cx.save();segStyle(s);(evs.length?evs:[e]).forEach(ev=>{const q=ptOf(ev),p=s.p,a=p[p.length-1];if(Math.abs(q[0]-a[0])+Math.abs(q[1]-a[1])<0.8)return;
+  const m0=p.length>1?[(p[p.length-2][0]+a[0])/2,(p[p.length-2][1]+a[1])/2]:a,m1=[(a[0]+q[0])/2,(a[1]+q[1])/2];cx.beginPath();cx.moveTo(m0[0],m0[1]);cx.quadraticCurveTo(a[0],a[1],m1[0],m1[1]);cx.stroke();p.push(q)});cx.restore()});
+const padEnd=e=>{const s=pad.cur;if(!s||s.id!==e.pointerId)return;pad.cur=null;padRedraw()};
+cv.addEventListener('pointerup',padEnd);cv.addEventListener('pointercancel',padEnd);
+['contextmenu','selectstart','dragstart'].forEach(t=>$('#pad').addEventListener(t,e=>e.preventDefault()));
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const v=b.dataset.pad;
+ if(v==='clear'){pad.strokes=[];padRedraw();return}pad.tool=v;document.querySelectorAll('#pad [data-pad]').forEach(x=>{if(x.dataset.pad!=='clear')x.setAttribute('aria-pressed',x.dataset.pad===v)})});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>padSize());ro.observe(cv)}
+function padSync(){const on=S.tab==='area',pd=$('#pad'),was=pd.hidden;pd.hidden=!on;if(!on)return;const z=arZ(),key=S.pane+':'+z.i;if(key!==pad.key){pad.key=key;pad.strokes=[];pad.cur=null}if(was)padSize();else padRedraw()}
 const H=window.claude&&window.claude.hot;
 const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';if(S.cut&&!S.cut.cells)S.cut=null;if(S.ar&&S.ar.flat&&!S.ar.flat.add){S.ar.flat.add=[];S.ar.solid.add=[]}['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
 if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
