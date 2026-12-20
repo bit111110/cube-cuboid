@@ -102,7 +102,9 @@ td.q{color:var(--mute)}
 .nf.p0{fill:#bcd2ff}.nf.p1{fill:#ffe08a}.nf.p2{fill:#b9ecd0}
 :root[data-theme=dark] .nf.p0{fill:#3a5aa8}:root[data-theme=dark] .nf.p1{fill:#8a6d1c}:root[data-theme=dark] .nf.p2{fill:#2c7553}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nf.p0{fill:#3a5aa8}:root:not([data-theme=light]) .nf.p1{fill:#8a6d1c}:root:not([data-theme=light]) .nf.p2{fill:#2c7553}}
-.nf.mk{fill:var(--sun)}.nf.added{fill:var(--line);fill-opacity:.6}
+.nf.mk{fill:var(--sun)}
+.dl{stroke:#1f4fd8;stroke-width:2}.dl.big{stroke-width:2.5}.dx{stroke:#1f4fd8;stroke-width:1;stroke-dasharray:3 3}
+.dt{font:700 15px "Noto Sans TC",sans-serif;fill:#1f4fd8;text-anchor:middle;dominant-baseline:central;stroke:var(--bg);stroke-width:4;paint-order:stroke}.dt.big{font-size:17px}.nf.added{fill:var(--line);fill-opacity:.6}
 .dz{min-height:64px;border:3px dashed var(--band);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);font-size:20px}
 .dz.over{background:#fff6d6;border-style:solid}
 .chip2{min-height:44px;padding:4px 10px;background:var(--sun);border-color:var(--sun);color:#141a2e;font-size:18px}
@@ -158,7 +160,7 @@ table{font-size:16px}th,td{padding:5px}
 <div class="stage">
 <div class="bar" id="shapebar"></div>
 <div id="dims"></div>
-<svg id="stage" viewBox="0 0 400 400" role="img" aria-label="可以轉動的立體圖形"></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f4fd8"/></marker></defs></svg><svg id="stage" viewBox="0 0 400 400" role="img" aria-label="可以轉動的立體圖形"></svg>
 <p class="hint" id="hint">用手指在圖上拖曳，就可以轉動立體圖形。</p>
 <div class="bar" id="viewbar" style="margin-top:6px"></div>
 </div>
@@ -498,11 +500,16 @@ function renderNet(N,u,o){o=o||{};const P=netPos(N,u),rot=o.rot||S.rot,c1=Math.c
  const pr=p=>{const x=p[0]-cc[0],y=p[1]-cc[1],z=p[2]-cc[2],x1=x*c1+z*s1,z1=-x*s1+z*c1;return{x:200+x1*sc,y:200-(y*c2-z1*s2)*sc,z:y*s2+z1*c2}};
  const F=P.map((pts,i)=>{const q=pts.map(pr);return{i:i,q:q,z:q.reduce((a,b)=>a+b.z,0)/4}}).sort((a,b)=>a.z-b.z);
  if(o.fit){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;F.forEach(f=>f.q.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}));
-  const k=Math.min(380/Math.max(x1-x0,1),380/Math.max(y1-y0,1)),mx=(x0+x1)/2,my=(y0+y1)/2;F.forEach(f=>f.q.forEach(p=>{p.x=200+(p.x-mx)*k;p.y=200+(p.y-my)*k}))}
+  const B=typeof o.fit==='number'?o.fit:380,k=Math.min(B/Math.max(x1-x0,1),B/Math.max(y1-y0,1)),mx=(x0+x1)/2,my=(y0+y1)/2;F.forEach(f=>f.q.forEach(p=>{p.x=200+(p.x-mx)*k+(o.shift||[0,0])[0];p.y=200+(p.y-my)*k+(o.shift||[0,0])[1]}));
+  o._t=p=>{const q=pr(p);return{x:200+(q.x-mx)*k+(o.shift||[0,0])[0],y:200+(q.y-my)*k+(o.shift||[0,0])[1]}}}
  let out='';F.forEach(f=>{const cls=o.cls?o.cls(f.i):'',pt=f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
   out+=`<polygon points="${pt}" class="nf ${cls}"${o.tap?` data-k="n${f.i}"`:''}/>`;
   const t=o.text?o.text(f.i):[N.faces[f.i].lab];const cx=f.q.reduce((a,b)=>a+b.x,0)/4,cy=f.q.reduce((a,b)=>a+b.y,0)/4;
   t.forEach((s,n)=>{out+=`<text x="${f1(cx)}" y="${f1(cy+(n-(t.length-1)/2)*20)}" class="${n?'lt':'lf'}">${s}</text>`})});
+ if(o.dims&&o._t)o.dims.forEach(d=>{const A=o._t(d.a),B=o._t(d.b),ox=d.off[0],oy=d.off[1],L=Math.sqrt(ox*ox+oy*oy)||1,ux=ox/L,uy=oy/L,a={x:A.x+ox,y:A.y+oy},b={x:B.x+ox,y:B.y+oy};
+  out+=`<line x1="${f1(A.x+ux*4)}" y1="${f1(A.y+uy*4)}" x2="${f1(a.x+ux*6)}" y2="${f1(a.y+uy*6)}" class="dx"/><line x1="${f1(B.x+ux*4)}" y1="${f1(B.y+uy*4)}" x2="${f1(b.x+ux*6)}" y2="${f1(b.y+uy*6)}" class="dx"/>`;
+  out+=`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" class="dl${d.big?' big':''}" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+  out+=`<text x="${f1((a.x+b.x)/2+ux*13)}" y="${f1((a.y+b.y)/2+uy*13)}" class="dt${d.big?' big':''}">${d.t}</text>`});
  if(o.pulse!=null){const f=F.find(x=>x.i===o.pulse);if(f)out+=`<polygon points="${f.q.map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="pz"/>`}
  if(N.overlap&&u>0.98)out+=`<text x="200" y="26" class="warnt">有兩個面疊在一起，有一邊沒蓋到！</text>`;
  return out;}
@@ -561,14 +568,14 @@ function bandFix(z){['bsel','bend'].forEach(k=>{if(!z[k])z[k]=[]});if(!z.bt)z.bt
 const bandStuck=z=>{bandFix(z);return !z.merged&&z.bsel.length<4||z.merged&&z.bq===1&&z.bend.length<2};
 function panelBand(st,z){bandFix(z);const head=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div><h2>換個方法算：中間 4 個面合起來</h2><p class="note">還是剛剛那個長方體展開圖。</p>`;
  if(!z.merged){const n=z.bsel.length;
-  return head+`<p class="ins">這個長方體長 5、寬 2、高 3 公分。看看左邊中間排成一排的 4 個面（甲、丙、己、戊）：它們的<b>高</b>是不是都一樣？</p>
+  return head+`<p class="ins">這個長方體長 5、寬 2、高 3 公分。看看左邊中間排成一排的 4 個面（甲、丙、己、戊）和下面、右邊的標示線：它們的<b>高</b>是不是都一樣？</p>
 <p class="ins">把這 4 個面一個一個點出來。</p>
 ${z.bt[0].length?'<div class="warn"><b>剛剛答錯了。</b>再把 4 個面選一次、合起來，看清楚大長方形的長和高。</div>':''}${z.bmsg?`<div class="warn">${z.bmsg}</div>`:''}
 ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，高都是 3 公分；上下兩塊的形狀不一樣。${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}
 <div class="counter"><span>已經選了</span><b>${n}</b><span>個面</span></div>
 <div class="row"><button class="pri" data-act="bmerge" ${n<4?'disabled':''}>把 4 個面合成一個大長方形</button></div>`}
  const q=z.bq,done=z.bans[1]!=null;
- let out=head+`<div class="ok">4 個面的高都是 3 公分，接在一起就變成一個<b>大長方形</b>。<br>它的長＝5＋2＋5＋2＝14 公分，剛好是繞底面一圈的長度；高＝3 公分。</div>`;
+ let out=head+`<div class="ok">4 個面的高都是 3 公分，接在一起就變成一個<b>大長方形</b>。<br>看左邊下面的標示線：4 段 5、2、5、2 公分接起來，就是大長方形的長 14 公分，剛好是繞底面一圈的長度；右邊的標示線是高 3 公分。</div>`;
  const Q=[{q:'大長方形的面積是幾平方公分？',c:['30','42','56'],a:1},{q:'再加上上、下兩個長方形（乙、丁），表面積是幾平方公分？',c:['52','62','72'],a:1}];
  const qq=Q[Math.min(q,1)],lock=done||(q===1&&z.bend.length<2),tr=z.bt[Math.min(q,1)];
  if(q===1)out+=`<p class="note">大長方形：（5＋2＋5＋2）×3＝42 平方公分 ✓</p>`;
@@ -577,10 +584,12 @@ ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，
  if(done)out+=`<div class="ok"><b>${z.bfirst[0]===1&&z.bfirst[1]===1?'答對了！':'這次答對了！'}</b>（5＋2＋5＋2）×3＋5×2×2＝42＋20＝62 平方公分，和一個面一個面加起來的答案一樣！</div><div class="row"><button class="pri" data-act="anext">下一步：再換個方法算</button></div>`;
  else if(tr.length&&q===1)out+='<div class="warn">不對喔，再把上、下兩個長方形點一次，把大長方形的 42 加上它們。</div>';
  return out}
+const BDIMS=(merged)=>{const seg=[[0,5,'5'],[5,7,'2'],[7,12,'5'],[12,14,'2']].map(x=>({a:[x[0],0,7],b:[x[1],0,7],t:x[2]+' 公分',off:[0,26]}));
+ const out=seg.concat([{a:[14,0,2],b:[14,0,5],t:'3 公分',off:[30,0]}]);if(merged)out.push({a:[0,0,7],b:[14,0,7],t:'5＋2＋5＋2＝14 公分',off:[0,62],big:1});return out};
 function stageBand(z){bandFix(z);
- if(!z.merged){const N=NETS.band,miss=z.hint>1?BSIDE.find(i=>z.bsel.indexOf(i)<0):null;return renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>z.bsel.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h]}})}
+ if(!z.merged){const N=NETS.band,miss=z.hint>1?BSIDE.find(i=>z.bsel.indexOf(i)<0):null;return renderNet(N,0,{fit:300,shift:[-26,-34],dims:BDIMS(false),rot:TOPV,tap:true,cls:i=>z.bsel.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>{const f=N.faces[i];return[f.lab,f.w+'×'+f.h]}})}
  const N=NETS.bandM,miss=z.hint>1&&z.bq===1?[1,2].find(i=>z.bend.indexOf(i)<0):null;
- return renderNet(N,0,{fit:true,rot:TOPV,tap:true,cls:i=>i===0?'p0':z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','長 5＋2＋5＋2＝14，高 3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
+ return renderNet(N,0,{fit:300,shift:[-26,-34],dims:BDIMS(true),rot:TOPV,tap:true,cls:i=>i===0?'p0':z.bend.indexOf(i)>=0?'mk':'',pulse:miss,text:i=>i===0?['大長方形','14×3']:[N.faces[i].lab,z.bend.indexOf(i)>=0?'5×2＝10':'5×2']})}
 function tapBand(k,z){bandFix(z);if(k[0]!=='n'||z.bans[1]!=null)return;const n=+k.slice(1);
  if(!z.merged){z.bmsg='';if(BSIDE.indexOf(n)<0){z.bmsg='這個面不在中間那一排，它的形狀和另外 4 個不一樣喔。'}else if(z.bsel.indexOf(n)<0){z.bsel.push(n);z.last=Date.now();z.hint=0}return}
  if(z.bq===1&&n>0&&z.bend.indexOf(n)<0){z.bend.push(n);z.last=Date.now();z.hint=0}}
