@@ -129,7 +129,7 @@ html,body{height:100%}
 #tabs button[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
 main{padding:10px 12px;max-width:1500px}
 .stage{display:flex;flex-direction:column;padding:10px}
-.panel{font-size:16px;padding:12px 16px}
+.panel{font-size:17px;padding:12px 16px}
 .panel h2{font-size:22px;margin:4px 0 6px}
 .panel h3{margin:10px 0 4px;font-size:17px}
 .counter{font-size:18px;margin:4px 0 6px}.counter b{font-size:44px}
@@ -141,7 +141,7 @@ table{font-size:16px}th,td{padding:5px}
 .sum button.bad{background:var(--warnbg);border-color:var(--coral)}
 .sum button.good{background:var(--okbg);border-color:var(--perp)}
 .ch button{font-size:20px;min-height:54px}
-.qt{font-size:21px;margin:4px 0 10px}
+.qt{font-size:23px;margin:4px 0 10px}
 #stage{flex:1 1 auto}
 .panel{display:flex;flex-direction:column}
 #pad{flex:0 0 auto;display:flex;flex-direction:column;margin-top:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -358,24 +358,24 @@ function panelRel(){
 // 練習題
 const QD=[5,2,3];
 const Q=[
- {sec:'count',sh:'cube',q:'正方體有幾個頂點？',redo:{k:'v',t:'all',m:'回到左邊，把正方體的頂點一個一個點出來，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:1,why:'上面 4 個、下面 4 個，一共 8 個頂點。'},
- {sec:'count',sh:'cuboid',q:'長方體有幾個邊？',redo:{k:'e',t:'all',m:'回到左邊，把長方體的邊一個一個點出來，虛線的邊也要點，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:2,why:'上面 4 個、下面 4 個、直立的 4 個，一共 12 個邊。'},
- {sec:'count',sh:'cuboid',q:'長方體有幾個面？',redo:{k:'f',t:'all',m:'回到左邊，把長方體的面一個一個點出來。背面和底下的面，要轉過來才點得到。'},c:['4 個','6 個','8 個'],a:1,why:'上下、前後、左右，一共 6 個面。'},
- {sec:'count',sh:'cuboid',q:'左邊的長方體，用虛線畫出看不到的邊（這種圖叫透視圖）。虛線的邊有幾個？',redo:{k:'e',t:['EH','AE','EF'],h:'虛線的邊都是看不到的邊，它們都接在頂點 E 上。',m:'回到左邊，把虛線的邊（看不到的邊）一個一個點出來。轉動過的話，先按「轉回原來的樣子」。'},pic:{},c:['1 個','3 個','4 個'],a:1,why:'虛線表示看不到的邊，一共 3 個。看不到的頂點有 1 個，看不到的面有 3 個。'},
- {sec:'count',sh:'cube',q:'正方體的 12 個邊，長度是怎麼樣的？',redo:{k:'e',t:'all',g:1,m:'回到左邊，把正方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},c:['全部一樣長','有 2 種不同的長度','有 3 種不同的長度'],a:0,why:'正方體的 12 個邊都一樣長。'},
- {sec:'count',sh:'cuboid',q:'左邊的長方體，長、寬、高都不一樣長。把一樣長的邊分在同一組，一共可以分成幾組？',redo:{k:'e',t:'all',g:1,h:'顏色一樣的邊就是一樣長。每一組都有 4 個一樣長的邊，數數看有幾種顏色。',m:'回到左邊，把長方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},pic:{},c:['2 組','3 組','4 組'],a:1,why:'和「長」一樣長的邊有 4 個，和「寬」一樣長的有 4 個，和「高」一樣長的也有 4 個，所以分成 3 組。'},
- {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 CD 互相垂直？',redo:{k:'e',t:['AD','BC','CG','DH'],h:'和 CD 互相垂直的邊，會和 CD 接在同一個頂點上（C 或 D），一共 4 個。',m:'回到左邊，找出和橘色的邊 CD 互相垂直的邊，一個一個點出來。'},pic:{e:'CD'},c:['AB','CG','EF'],a:1,why:'CG 和 CD 相鄰，接在頂點 C，互相垂直。AB 和 EF 都和 CD 互相平行。'},
- {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 CD 互相平行？',redo:{k:'e',t:['AB','EF','GH'],h:'和 CD 平行的邊，方向和 CD 一樣：上面有 1 個，下面有 2 個。',m:'回到左邊，找出和橘色的邊 CD 互相平行的邊，一個一個點出來。'},pic:{e:'CD'},c:['BC','DH','GH'],a:2,why:'面 CGHD 是長方形，CD 和 GH 是相對的邊，互相平行。'},
- {sec:'rel',sh:'cuboid',q:'哪一個面和橘色的面 ABCD 互相平行？',redo:{k:'f',t:[1],h:'和面 ABCD 相對的面在底下，把圖形往上轉，就看得到底下的面。',m:'回到左邊，轉一轉，點出和橘色的面 ABCD 互相平行的面。'},pic:{f:0},c:['面EFGH','面BCGF','面CGHD'],a:0,why:'面 ABCD 和面 EFGH 是相對的兩面，互相平行。'},
- {sec:'rel',sh:'cuboid',q:'和橘色的面 BCGF 互相垂直的面有幾個？',redo:{k:'f',t:[0,1,4,5],h:'和面 BCGF 有共同邊的面都和它垂直：上面、下面、左邊、右邊都要找，底下的要轉過來才點得到。',m:'回到左邊，轉一轉，把和橘色的面 BCGF 互相垂直的面一個一個點出來。'},pic:{f:2},c:['1 個','2 個','4 個'],a:2,why:'和面 BCGF 連在一起（相鄰）的面有 4 個，它們都和面 BCGF 互相垂直。'},
- {sec:'rel',sh:'cuboid',q:'對或不對：長方體中，連在一起的兩個面（相鄰的面），都互相垂直。',redo:{rel:1,t:'any',h:'在左邊的圖形上，點任何一個面都可以。',m:'回到左邊，點任何一個面，看看和它相鄰的面（綠色）是不是都有直角記號。'},c:['對','不對'],a:0,why:'連在一起的兩個面，交在一個邊上，形成直角，所以互相垂直。'},
- {sec:'rel',sh:'cuboid',q:'生活中，哪兩個面互相平行？',redo:{rel:1,t:[0],h:'上面的面，就是四個角寫著 A、B、C、D 的那個面。',m:'回到左邊，點上面的面 ABCD（像天花板），看看哪一個面和它互相平行（藍色）。'},c:['牆壁和地面','天花板和地面','書櫃的側板和底板'],a:1,why:'天花板和地面就像長方體相對的兩面，互相平行。另外兩個是互相垂直。'},
- {sec:'net',net:'cross',q:'沿著正方體盒子的一些邊剪開，攤平後的圖形叫作什麼？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['展開圖','透視圖','視圖'],a:0,why:'沿著盒子的一些邊剪開、攤平的圖形，叫作展開圖。'},
- {sec:'net',net:'cross',q:'左邊的展開圖摺成正方體以後，和甲面相對的是哪一個面？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['乙面','戊面','己面'],a:2,why:'摺起來以後，甲面在下面，己面在上面，它們是相對的兩個面。'},
- {sec:'net',net:'bad23',q:'左邊這個圖形，可以摺成正方體嗎？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['可以','不可以'],a:1,why:'摺起來會有兩個面疊在一起，還有一邊沒有蓋起來，所以不能摺成正方體。'},
- {sec:'net',net:'n132',q:'左邊這個圖形，可以摺成正方體嗎？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['可以','不可以'],a:0,why:'摺起來 6 個面剛好圍成正方體，沒有疊在一起，所以可以。'},
- {sec:'net',net:'cross',q:'正方體展開圖的 6 個面，有什麼關係？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['都是一樣大的正方形','有 3 種不同的大小','都是長方形'],a:0,why:'正方體的 6 個面都是一樣大（全等）的正方形。'},
- {sec:'net',net:'box',q:'左邊是長方體的展開圖。哪兩個面一樣大？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['甲面和乙面','甲面和己面','甲面和丙面'],a:1,why:'甲面和己面摺起來是相對的兩個面，長方體相對的兩個面一樣大。'}
+ {sec:'count',sh:'cube',q:'正方體有幾個<mark>頂點</mark>？',redo:{k:'v',t:'all',m:'回到左邊，把正方體的頂點一個一個點出來，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:1,why:'上面 4 個、下面 4 個，一共 8 個頂點。'},
+ {sec:'count',sh:'cuboid',q:'長方體有幾個<mark>邊</mark>？',redo:{k:'e',t:'all',m:'回到左邊，把長方體的邊一個一個點出來，虛線的邊也要點，全部點完再回答一次。'},c:['6 個','8 個','12 個'],a:2,why:'上面 4 個、下面 4 個、直立的 4 個，一共 12 個邊。'},
+ {sec:'count',sh:'cuboid',q:'長方體有幾個<mark>面</mark>？',redo:{k:'f',t:'all',m:'回到左邊，把長方體的面一個一個點出來。背面和底下的面，要轉過來才點得到。'},c:['4 個','6 個','8 個'],a:1,why:'上下、前後、左右，一共 6 個面。'},
+ {sec:'count',sh:'cuboid',q:'左邊的長方體，用虛線畫出看不到的邊（這種圖叫透視圖）。<mark>虛線的邊</mark>有幾個？',redo:{k:'e',t:['EH','AE','EF'],h:'虛線的邊都是看不到的邊，它們都接在頂點 E 上。',m:'回到左邊，把虛線的邊（看不到的邊）一個一個點出來。轉動過的話，先按「轉回原來的樣子」。'},pic:{},c:['1 個','3 個','4 個'],a:1,why:'虛線表示看不到的邊，一共 3 個。看不到的頂點有 1 個，看不到的面有 3 個。'},
+ {sec:'count',sh:'cube',q:'正方體的 12 個邊，<mark>長度</mark>是怎麼樣的？',redo:{k:'e',t:'all',g:1,m:'回到左邊，把正方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},c:['全部一樣長','有 2 種不同的長度','有 3 種不同的長度'],a:0,why:'正方體的 12 個邊都一樣長。'},
+ {sec:'count',sh:'cuboid',q:'左邊的長方體，長、寬、高都不一樣長。把<mark>一樣長的邊</mark>分在同一組，一共可以分成<mark>幾組</mark>？',redo:{k:'e',t:'all',g:1,h:'顏色一樣的邊就是一樣長。每一組都有 4 個一樣長的邊，數數看有幾種顏色。',m:'回到左邊，把長方體的 12 個邊都點一次。點到的邊會變顏色，顏色一樣就是一樣長。'},pic:{},c:['2 組','3 組','4 組'],a:1,why:'和「長」一樣長的邊有 4 個，和「寬」一樣長的有 4 個，和「高」一樣長的也有 4 個，所以分成 3 組。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 <mark>CD</mark> 互相<mark>垂直</mark>？',redo:{k:'e',t:['AD','BC','CG','DH'],h:'和 CD 互相垂直的邊，會和 CD 接在同一個頂點上（C 或 D），一共 4 個。',m:'回到左邊，找出和橘色的邊 CD 互相垂直的邊，一個一個點出來。'},pic:{e:'CD'},c:['AB','CG','EF'],a:1,why:'CG 和 CD 相鄰，接在頂點 C，互相垂直。AB 和 EF 都和 CD 互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個邊和橘色的邊 <mark>CD</mark> 互相<mark>平行</mark>？',redo:{k:'e',t:['AB','EF','GH'],h:'和 CD 平行的邊，方向和 CD 一樣：上面有 1 個，下面有 2 個。',m:'回到左邊，找出和橘色的邊 CD 互相平行的邊，一個一個點出來。'},pic:{e:'CD'},c:['BC','DH','GH'],a:2,why:'面 CGHD 是長方形，CD 和 GH 是相對的邊，互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'哪一個面和橘色的<mark>面 ABCD</mark> 互相<mark>平行</mark>？',redo:{k:'f',t:[1],h:'和面 ABCD 相對的面在底下，把圖形往上轉，就看得到底下的面。',m:'回到左邊，轉一轉，點出和橘色的面 ABCD 互相平行的面。'},pic:{f:0},c:['面EFGH','面BCGF','面CGHD'],a:0,why:'面 ABCD 和面 EFGH 是相對的兩面，互相平行。'},
+ {sec:'rel',sh:'cuboid',q:'和橘色的<mark>面 BCGF</mark> 互相<mark>垂直</mark>的面有<mark>幾個</mark>？',redo:{k:'f',t:[0,1,4,5],h:'和面 BCGF 有共同邊的面都和它垂直：上面、下面、左邊、右邊都要找，底下的要轉過來才點得到。',m:'回到左邊，轉一轉，把和橘色的面 BCGF 互相垂直的面一個一個點出來。'},pic:{f:2},c:['1 個','2 個','4 個'],a:2,why:'和面 BCGF 連在一起（相鄰）的面有 4 個，它們都和面 BCGF 互相垂直。'},
+ {sec:'rel',sh:'cuboid',q:'對或不對：長方體中，<mark>連在一起</mark>的兩個面（相鄰的面），都互相<mark>垂直</mark>。',redo:{rel:1,t:'any',h:'在左邊的圖形上，點任何一個面都可以。',m:'回到左邊，點任何一個面，看看和它相鄰的面（綠色）是不是都有直角記號。'},c:['對','不對'],a:0,why:'連在一起的兩個面，交在一個邊上，形成直角，所以互相垂直。'},
+ {sec:'rel',sh:'cuboid',q:'生活中，哪兩個面互相<mark>平行</mark>？',redo:{rel:1,t:[0],h:'上面的面，就是四個角寫著 A、B、C、D 的那個面。',m:'回到左邊，點上面的面 ABCD（像天花板），看看哪一個面和它互相平行（藍色）。'},c:['牆壁和地面','天花板和地面','書櫃的側板和底板'],a:1,why:'天花板和地面就像長方體相對的兩面，互相平行。另外兩個是互相垂直。'},
+ {sec:'net',net:'cross',q:'沿著正方體盒子的一些邊剪開，<mark>攤平後的圖形</mark>叫作什麼？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['展開圖','透視圖','視圖'],a:0,why:'沿著盒子的一些邊剪開、攤平的圖形，叫作展開圖。'},
+ {sec:'net',net:'cross',q:'左邊的展開圖摺成正方體以後，和<mark>甲面相對</mark>的是哪一個面？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['乙面','戊面','己面'],a:2,why:'摺起來以後，甲面在下面，己面在上面，它們是相對的兩個面。'},
+ {sec:'net',net:'bad23',q:'左邊這個圖形，<mark>可以摺成正方體嗎</mark>？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['可以','不可以'],a:1,why:'摺起來會有兩個面疊在一起，還有一邊沒有蓋起來，所以不能摺成正方體。'},
+ {sec:'net',net:'n132',q:'左邊這個圖形，<mark>可以摺成正方體嗎</mark>？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['可以','不可以'],a:0,why:'摺起來 6 個面剛好圍成正方體，沒有疊在一起，所以可以。'},
+ {sec:'net',net:'cross',q:'正方體展開圖的 <mark>6 個面</mark>，有什麼關係？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['都是一樣大的正方形','有 3 種不同的大小','都是長方形'],a:0,why:'正方體的 6 個面都是一樣大（全等）的正方形。'},
+ {sec:'net',net:'box',q:'左邊是長方體的展開圖。哪兩個面<mark>一樣大</mark>？',redo:{fold:1,h:'拉動左邊下面的拉桿，往右拉到底就是摺起來了。',m:'回到左邊，拉動下面的拉桿，把展開圖摺起來，看看會變成什麼樣子。'},c:['甲面和乙面','甲面和己面','甲面和丙面'],a:1,why:'甲面和己面摺起來是相對的兩個面，長方體相對的兩個面一樣大。'}
 ];
 const secQ=()=>Q.filter(q=>q.sec===S.tab);
 function curQ(){const z=S.qz[S.tab];return secQ()[z.i]}
@@ -415,7 +415,7 @@ ${fd.chk?(all?'<div class="ok"><b>完成了！</b>正方體或長方體中，相
 <div class="counter"><span>已經點了</span><b>${fd.marked.length}</b><span>個${what}</span></div>
 <div class="row"><button class="pri" data-act="fcheck">檢查</button><button data-act="fclear">全部清除</button></div>`;
  return `<p class="note" style="margin:0">第 ${fd.i+1} 步，共 ${FS.length+1} 步（最後一步是總結）</p><div class="prog"><i style="width:${(fd.i/(FS.length+1)*100).toFixed(1)}%"></i></div>
-<p class="qt">找出和<span style="color:var(--sel)">${nm}</span>互相${rw}的${what}。</p>
+<p class="qt">找出和<mark>${nm}</mark>互相<mark>${rw}</mark>的${what}。</p>
 <p class="ins">在左邊把它們一個一個點出來（點錯可以再點一次取消），找好了按「檢查」。${st.k==='f'?'看不到的面，要把圖形轉過來才點得到。':''}</p>${box}`;}
 function fixZ(z){if(!z.first)z.first=[];if(!z.tried)z.tried=[];if(z.redo===undefined)z.redo=null;return z}
 function redoKeys(q){const r=q.redo;if(!r.t||r.t==='all'||r.t==='any')return null;return r.t.map(x=>r.k==='e'?'e'+EDGES.findIndex(e=>e.nm===x):r.k==='f'?'f'+x:'v'+x)}
@@ -580,7 +580,7 @@ function bandFix(z){['bsel','bend'].forEach(k=>{if(!z[k])z[k]=[]});if(!z.bt)z.bt
 const bandStuck=z=>{bandFix(z);return !z.merged&&z.bsel.length<4||z.merged&&z.bq===1&&z.bend.length<2};
 function panelBand(st,z){bandFix(z);const head=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div><h2>換個方法算：中間 4 個面合起來</h2><p class="note">還是剛剛那個長方體展開圖。</p>`;
  if(!z.merged){const n=z.bsel.length;
-  return head+`<p class="ins">這個長方體長 5、寬 2、高 3 公分。看看左邊中間排成一排的 4 個面（甲、丙、己、戊）和下面、右邊的標示線：它們的<b>高</b>是不是都一樣？</p>
+  return head+`<p class="ins">這個長方體長 5、寬 2、高 3 公分。看看左邊中間排成一排的 <mark>4 個面</mark>（甲、丙、己、戊）和下面、右邊的標示線：它們的<mark>高</mark>是不是都一樣？</p>
 <p class="ins">把這 4 個面一個一個點出來。</p>
 ${z.bt[0].length?'<div class="warn"><b>剛剛答錯了。</b>再把 4 個面選一次、合起來，看清楚大長方形的長和高。</div>':''}${z.bmsg?`<div class="warn">${z.bmsg}</div>`:''}
 ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，高都是 3 公分；上下兩塊的形狀不一樣。${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}
@@ -588,7 +588,7 @@ ${z.hint?`<div class="hintbox"><b>提示：</b>中間排成一排的 4 個面，
 <div class="row"><button class="pri" data-act="bmerge" ${n<4?'disabled':''}>把 4 個面合成一個大長方形</button></div>`}
  const q=z.bq,done=z.bans[1]!=null;
  let out=head+`<div class="ok">4 個面的高都是 3 公分，接在一起就變成一個<b>大長方形</b>。<br>看左邊下面的標示線：4 段 5、2、5、2 公分接起來，就是大長方形的長 14 公分，剛好是繞底面一圈的長度；右邊的標示線是高 3 公分。</div>`;
- const Q=[{q:'<mark>只算中間的大長方形</mark>：它的面積是幾平方公分？（上、下兩塊先不用算）',c:['30','42','56'],a:1},{q:'再加上上、下兩個長方形（乙、丁），表面積是幾平方公分？',c:['52','62','72'],a:1}];
+ const Q=[{q:'<mark>只算中間的大長方形</mark>：它的面積是幾平方公分？（上、下兩塊先不用算）',c:['30','42','56'],a:1},{q:'再加上<mark>上、下兩個長方形</mark>（乙、丁），<mark>表面積</mark>是幾平方公分？',c:['52','62','72'],a:1}];
  const qq=Q[Math.min(q,1)],lock=done||(q===1&&z.bend.length<2),tr=z.bt[Math.min(q,1)];
  if(q===1)out+=`<p class="note">大長方形：（5＋2＋5＋2）×3＝42 平方公分 ✓</p>`;
  if(q===1&&!done)out+=`<p class="ins">先點左邊上、下兩個長方形（乙、丁），看看它們的面積。</p>${z.hint?`<div class="hintbox"><b>提示：</b>上面和下面的長方形都是 5×2。${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}`;
@@ -616,12 +616,12 @@ function panelPair(st,z){pairFix(z);const N=NETS.band,f=i=>N.faces[i],done=z.ans
  const vals=z.pr.map(p=>f(p[0]).w*f(p[0]).h*2),lock=done||z.pr.length<3;
  let out=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div>
 <h2>換個方法算：一樣大的面配成一對</h2><p class="note">還是剛剛那個長方體展開圖。</p>
-<p class="ins">長方體相對的兩個面一樣大。在左邊先點一個面，再點和它一樣大的面，把它們配成一對。一對的面積就是「一個面×2」。</p>
+<p class="ins">長方體<mark>相對的兩個面一樣大</mark>。在左邊先點一個面，再點和它<mark>一樣大</mark>的面，把它們配成一對。一對的面積就是「一個面×2」。</p>
 ${z.pt.length?'<div class="warn"><b>剛剛答錯了。</b>再把 3 對面配一次，看清楚每一對的面積。</div>':''}${z.pmsg?`<div class="warn">${z.pmsg}</div>`:''}
 ${z.hint&&!done?`<div class="hintbox"><b>提示：</b>形狀和大小都一樣的兩個面是一對，例如甲和己都是 5×3。${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}
 <div class="counter"><span>已經配好</span><b>${z.pr.length}</b><span>對</span></div>${lines}`;
  if(z.pr.length===3)out+=`<p class="ins">把 3 對加起來：${vals.join('＋')}＝？</p>`;
- out+=`<p class="qt">這個長方體的表面積是幾平方公分？</p>${kpBlock(lock)}`;
+ out+=`<p class="qt">這個長方體的<mark>表面積</mark>是幾平方公分？</p>${kpBlock(lock)}`;
  if(done)out+=`<div class="ok"><b>${z.first[z.i]===true?'答對了！':'這次答對了！'}</b>5×3×2＋2×3×2＋5×2×2＝30＋12＋20＝62 平方公分。三種算法，答案都是 62！</div><div class="row"><button class="pri" data-act="anext">下一步：先加再 ×2</button></div>`;
  else if(z.pr.length<3)out+='<p class="note">3 對都配好以後，答案的按鈕就會打開。</p>';
  return out}
@@ -642,13 +642,13 @@ function panelThree(st,z){thFix(z);const N=NETS.band,ar=i=>N.faces[i].w*N.faces[
  const br=z.th.length?'（'+z.th.map(i=>`${N.faces[i].lab} ${ar(i)}`).join('＋')+'）':'（　　）';
  let out=`<p class="note" style="margin:0">第 ${z.i+1} 題，共 ${AR.flat.length} 題</p><div class="prog"><i style="width:${(z.i/AR.flat.length*100).toFixed(1)}%"></i></div>
 <h2>換個方法算：先加再 ×2</h2><p class="note">還是剛剛那個長方體展開圖，顏色一樣的面一樣大。</p>
-<p class="ins">每一種顏色只選<b>一個</b>面，點一下放進括號裡。3 個都放好，再按「×2」。</p>
+<p class="ins">每一種顏色只選<mark>一個</mark>面，點一下放進括號裡。3 個都放好，再按「×2」。</p>
 ${z.tt.length?'<div class="warn"><b>剛剛答錯了。</b>再選一次 3 個面，按「×2」，看清楚算式。</div>':''}${z.tmsg?`<div class="warn">${z.tmsg}</div>`:''}
 ${z.hint&&!done?`<div class="hintbox"><b>提示：</b>${z.th.length<3?'藍色、黃色、綠色各選一個面。':'3 個面都選好了，按「×2」。'}${z.hint>1?'<br>看看左邊閃動的面。':''}</div>`:''}
 <div class="dz" style="justify-content:center">${br}${z.thx2?'<b>×2</b>':''}</div>`;
  if(z.th.length===3&&!z.thx2)out+=`<div class="row" style="margin-top:8px"><button class="pri" data-act="thx2">×2</button><button data-act="thclear">重新選</button></div>`;
  if(z.thx2){const s=z.th.reduce((a,i)=>a+ar(i),0);out+=`<p class="ins">括號裡先加：${z.th.map(ar).join('＋')}＝${s}，再乘以 2。</p>`}
- out+=`<p class="qt">這個長方體的表面積是幾平方公分？</p>${kpBlock(lock)}`;
+ out+=`<p class="qt">這個長方體的<mark>表面積</mark>是幾平方公分？</p>${kpBlock(lock)}`;
  if(done)out+=`<div class="ok"><b>${z.first[z.i]===true?'答對了！':'這次答對了！'}</b>（15＋6＋10）×2＝31×2＝62 平方公分。</div>
 <h3>四種算法比一比</h3><ol style="margin:4px 0 8px;padding-left:1.4em">
 <li>一個面一個面加：15＋15＋6＋6＋10＋10＝62</li>
@@ -711,7 +711,7 @@ function panelCut(){const c=S.cut;
   else box=`${c.tried.length?'<div class="warn"><b>不對喔。</b>回到左邊，三個圖形都再摺一次，看哪一個邊對不起來。</div>':''}${c.hint?'<div class="hintbox"><b>提示：</b>每一個都要按「摺起來」，看看摺好以後是不是一個完整的長方體。'+(c.hint>1?'<br>看看左邊閃動的拉桿。':'')+'</div>':''}<p class="note">已經摺過 ${f} 個，三個都摺過以後，答案的按鈕就會打開。</p>`;
   return head+`<h2>哪一個可以摺成長方體？</h2><p class="ins">這三個圖形都是長 5、寬 3、高 2 的長方體的面。選一個，用拉桿摺摺看。</p>
 <div class="seg">${[0,1,2].map(i=>`<button data-act="ccand" data-v="${i}" aria-pressed="${c.cand===i}">第 ${i+1} 個${c.folded[i]?' ✓':''}</button>`).join('')}</div>
-<p class="qt">哪一個<b>不能</b>摺成長方體？</p><div class="ch">${[0,1,2].map(i=>{const w=c.tried.indexOf(i)>=0;return `<button data-act="cans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===1?'right':w?'wrong':''}">第 ${i+1} 個</button>`}).join('')}</div>${box}`;}
+<p class="qt">哪一個<mark>不能</mark>摺成長方體？</p><div class="ch">${[0,1,2].map(i=>{const w=c.tried.indexOf(i)>=0;return `<button data-act="cans" data-v="${i}" ${lock||w?'disabled':''} class="${done&&i===1?'right':w?'wrong':''}">第 ${i+1} 個</button>`}).join('')}</div>${box}`;}
  let box='';
  if(c.phase==='fold'){
   if(c.ok===true)box=`<div class="ok"><b>成功了！</b>摺起來是一個正方體，這就是正方體的展開圖。${c.step===1?'它和剛剛那個不一樣，展開圖真的有很多種！':''}</div><div class="row"><button class="pri" data-act="cnext">${c.step===0?'下一步：再剪一個不一樣的':'下一步：長方體'}</button><button data-act="cback">回到方格紙</button></div>`;
@@ -720,7 +720,7 @@ function panelCut(){const c=S.cut;
  else box=`${c.msg?`<div class="warn">${c.msg}</div>`:''}${c.hint?`<div class="hintbox"><b>提示：</b>正方體有 6 個面，要選 6 格，而且格子要邊和邊連在一起。想一想摺起來時，每一格會變成正方體的哪一面。${c.hint>1?'<br>看看左邊閃動的格子。':''}</div>`:''}
 <div class="counter"><span>已經選了</span><b>${c.cells.length}</b><span>格</span></div>
 <div class="row"><button class="pri" data-act="ccheck">剪下來摺摺看</button><button data-act="cclear">全部清掉</button></div>`;
- return head+`<h2>${c.step===0?'剪出一個正方體的展開圖':'再剪一個不一樣的展開圖'}</h2><p class="ins">在左邊的方格紙上，點選你要剪下來的格子（變黃色），再點一次可以取消。選好了按「剪下來摺摺看」。</p>${box}`;}
+ return head+`<h2>${c.step===0?'剪出一個<mark>正方體的展開圖</mark>':'再剪一個<mark>不一樣</mark>的展開圖'}</h2><p class="ins">在左邊的方格紙上，點選你要剪下來的格子（變黃色），再點一次可以取消。選好了按「剪下來摺摺看」。</p>${box}`;}
 function panelNetDo(){const k=S.nv,N=NETS[k];
  return `<h2>展開圖是什麼？</h2><p>沿著盒子的一些邊剪開，攤平在桌上，得到的圖形叫作<b>展開圖</b>。展開圖摺起來，又可以變回盒子。</p>
 <div class="seg" style="flex-wrap:wrap">${NVIEW.map(x=>`<button data-act="nview" data-v="${x[0]}" aria-pressed="${k===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -730,15 +730,15 @@ function panelNetDo(){const k=S.nv,N=NETS[k];
 <p class="note">展開圖有很多種，剪法不一樣，攤開的樣子就不一樣。按「自己剪」試試看。</p>`;}
 // 表面積
 const AR={flat:[
- {net:'cube4',need:'all',unit:'公分',kp:{t:96,allow:[4,16,6,2,3,32,48]},task:'這是邊長 4 公分的正方體的展開圖。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'6 個面的面積加起來，就是正方體的表面積。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
- {net:'band',need:'all',unit:'公分',kp:{t:62,allow:[5,2,3,15,6,10,4,30,12,20,31,14,42]},task:'這是長方體的展開圖（長 5、寬 2、高 3 公分）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 6 個面的面積加起來，這個長方體的表面積是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋6＋6＋10＋10＝62。相對的兩個面一樣大，也可以算（15＋6＋10）×2＝62。還有一種更快的算法，按「下一步：換個方法算」看看！',h:'還有面沒點到喔，6 個面都要點。'},
+ {net:'cube4',need:'all',unit:'公分',kp:{t:96,allow:[4,16,6,2,3,32,48]},task:'這是<mark>邊長 4 公分</mark>的正方體的展開圖。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'6 個面的面積加起來，就是正方體的<mark>表面積</mark>。表面積是幾平方公分？',c:['64','96','100'],a:1,why:'每個面是 4×4＝16 平方公分，16×6＝96，表面積是 96 平方公分。',h:'還有面沒點到喔，6 個面都要點。'},
+ {net:'band',need:'all',unit:'公分',kp:{t:62,allow:[5,2,3,15,6,10,4,30,12,20,31,14,42]},task:'這是長方體的展開圖（<mark>長 5、寬 2、高 3 公分</mark>）。先點一點每一個面，看看它的面積；再把每個面拖到右邊的加法區，加起來。',q:'把 <mark>6 個面</mark>的面積加起來，這個長方體的<mark>表面積</mark>是幾平方公分？',c:['31','62','30'],a:1,why:'15＋15＋6＋6＋10＋10＝62。相對的兩個面一樣大，也可以算（15＋6＋10）×2＝62。還有一種更快的算法，按「下一步：換個方法算」看看！',h:'還有面沒點到喔，6 個面都要點。'},
  {band:true,net:'band',need:'band',unit:'公分',c:[],a:0},
  {pair:true,net:'band',need:'pair',unit:'公分',c:[],a:1,kp:{t:62,allow:[30,12,20,15,6,10,2,5,3]}},
  {three:true,net:'band',need:'three2',unit:'公分',c:[],a:1,kp:{t:62,allow:[15,6,10,31,2,5,3]}}],
  solid:[
- {d:[7,7,7],need:'one',unit:'公分',kp:{t:294,allow:[7,49,6,2,3,4,98,147]},task:'這是邊長 7 公分的正方體。點一個面，看看它的面積。',q:'正方體的 6 個面一樣大。這個正方體的表面積是幾平方公分？',c:['49','294','343'],a:1,why:'7×7＝49，49×6＝294。正方體表面積＝邊長×邊長×6。',h:'在左邊的正方體上，點任何一個面都可以。'},
- {d:[5,2,3],need:'three',unit:'公分',kp:{t:62,allow:[5,2,3,15,10,6,4,30,20,12,31]},task:'這是長 5、寬 3、高 2 公分的長方體。點上面、前面、右面各一個面，看看它們的面積。',q:'相對的兩個面一樣大。這個長方體的表面積是幾平方公分？',c:['31','62','60'],a:1,why:'上面 15、前面 10、右面 6，（15＋10＋6）×2＝62 平方公分。',h:'要點三個不同方向的面：上面、前面、右面。'},
- {d:[5,10,5],need:'three',unit:'公尺',kp:{t:250,allow:[5,10,25,50,2,4,6,100,200,75,150,20]},task:'這個長方體長 5、寬 5、高 10 公尺。點上面、前面、右面各一個面。',q:'這個長方體的表面積是幾平方公尺？',c:['150','250','500'],a:1,why:'上下兩面 5×5×2＝50，四個側面 5×10×4＝200，50＋200＝250 平方公尺。',h:'要點三個不同方向的面：上面、前面、右面。'}]};
+ {d:[7,7,7],need:'one',unit:'公分',kp:{t:294,allow:[7,49,6,2,3,4,98,147]},task:'這是<mark>邊長 7 公分</mark>的正方體。點一個面，看看它的面積。',q:'正方體的 <mark>6 個面一樣大</mark>。這個正方體的<mark>表面積</mark>是幾平方公分？',c:['49','294','343'],a:1,why:'7×7＝49，49×6＝294。正方體表面積＝邊長×邊長×6。',h:'在左邊的正方體上，點任何一個面都可以。'},
+ {d:[5,2,3],need:'three',unit:'公分',kp:{t:62,allow:[5,2,3,15,10,6,4,30,20,12,31]},task:'這是<mark>長 5、寬 3、高 2 公分</mark>的長方體。點<mark>上面、前面、右面</mark>各一個面，看看它們的面積。',q:'<mark>相對的兩個面一樣大</mark>。這個長方體的<mark>表面積</mark>是幾平方公分？',c:['31','62','60'],a:1,why:'上面 15、前面 10、右面 6，（15＋10＋6）×2＝62 平方公分。',h:'要點三個不同方向的面：上面、前面、右面。'},
+ {d:[5,10,5],need:'three',unit:'公尺',kp:{t:250,allow:[5,10,25,50,2,4,6,100,200,75,150,20]},task:'這個長方體<mark>長 5、寬 5、高 10 公尺</mark>。點上面、前面、右面各一個面。',q:'這個長方體的<mark>表面積</mark>是幾<mark>平方公尺</mark>？',c:['150','250','500'],a:1,why:'上下兩面 5×5×2＝50，四個側面 5×10×4＝200，50＋200＝250 平方公尺。',h:'要點三個不同方向的面：上面、前面、右面。'}]};
 const arZ=()=>S.ar[S.pane];
 function arNeedOk(st,z){if(st.need==='all')return z.taps.length===6&&(!st.net||z.add.length===6);if(st.need==='one')return z.taps.length>=1;
  const ax={};z.taps.forEach(k=>{ax[FACES[+k.slice(1)].n.findIndex(c=>c!==0)]=1});return Object.keys(ax).length===3}
