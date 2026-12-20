@@ -144,8 +144,9 @@ table{font-size:16px}th,td{padding:5px}
 .qt{font-size:21px;margin:4px 0 10px}
 #stage{flex:1 1 auto}
 .panel{display:flex;flex-direction:column}
-#pad{flex:1 0 240px;display:flex;flex-direction:column;margin-top:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pad[hidden]{display:none}
+#pad{flex:0 0 auto;display:flex;flex-direction:column;margin-top:10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad[hidden],#padbody[hidden]{display:none}
+#pad.open{flex:1 0 280px}#padbody{flex:1 1 auto;display:flex;flex-direction:column;min-height:240px;margin-top:6px}#padtog{width:100%}
 .kp{margin:8px 0}.kp.off{opacity:.55}
 .kpd{min-height:52px;font:700 26px "Noto Sans TC",sans-serif;background:var(--bg);border:2px solid var(--band);border-radius:12px;padding:6px 12px;display:flex;align-items:center;overflow-x:auto;white-space:nowrap}
 .kpg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}.kpg button{min-height:50px;font-size:22px;padding:0}
@@ -174,7 +175,7 @@ table{font-size:16px}th,td{padding:5px}
 <div class="bar" id="viewbar" style="margin-top:6px"></div>
 </div>
 <aside class="panel" id="side"><div id="panel"></div>
-<div id="pad" hidden><div class="padbar"><b>計算區</b><button data-pad="ink" aria-pressed="true">黑筆</button><button data-pad="#1f4fd8" aria-pressed="false">藍筆</button><button data-pad="#e0301e" aria-pressed="false">紅筆</button><button data-pad="eraser" aria-pressed="false">橡皮擦</button><button data-pad="clear">清除</button></div><canvas id="padc" aria-label="計算用的小畫板"></canvas></div></aside>
+<div id="pad" hidden><button id="padtog" data-pad="toggle" aria-expanded="false">計算紙（點一下打開）</button><div id="padbody" hidden><div class="padbar"><b>計算紙</b><button data-pad="ink" aria-pressed="true">黑筆</button><button data-pad="#1f4fd8" aria-pressed="false">藍筆</button><button data-pad="#e0301e" aria-pressed="false">紅筆</button><button data-pad="eraser" aria-pressed="false">橡皮擦</button><button data-pad="clear">清除</button></div><canvas id="padc" aria-label="計算用的小畫板"></canvas></div></div></aside>
 </section>
 </main>
 <script>
@@ -905,9 +906,10 @@ const padEnd=e=>{const s=pad.cur;if(!s||s.id!==e.pointerId)return;pad.cur=null;p
 cv.addEventListener('pointerup',padEnd);cv.addEventListener('pointercancel',padEnd);
 ['contextmenu','selectstart','dragstart'].forEach(t=>$('#pad').addEventListener(t,e=>e.preventDefault()));
 $('#pad').addEventListener('click',e=>{const b=e.target.closest('[data-pad]');if(!b)return;const v=b.dataset.pad;
- if(v==='clear'){pad.strokes=[];padRedraw();return}pad.tool=v;document.querySelectorAll('#pad [data-pad]').forEach(x=>{if(x.dataset.pad!=='clear')x.setAttribute('aria-pressed',x.dataset.pad===v)})});
+ if(v==='toggle'){const pb=$('#padbody'),open=pb.hidden;pb.hidden=!open;$('#pad').classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'收起計算紙':'計算紙（點一下打開）';if(open)padSize();return}
+ if(v==='clear'){pad.strokes=[];padRedraw();return}pad.tool=v;document.querySelectorAll('#pad [data-pad]').forEach(x=>{if(x.dataset.pad!=='clear'&&x.dataset.pad!=='toggle')x.setAttribute('aria-pressed',x.dataset.pad===v)})});
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>padSize());ro.observe(cv)}
-function padSync(){const on=S.tab==='area',pd=$('#pad'),was=pd.hidden;pd.hidden=!on;if(!on)return;const z=arZ(),key=S.pane+':'+z.i;if(key!==pad.key){pad.key=key;pad.strokes=[];pad.cur=null}if(was)padSize();else padRedraw()}
+function padSync(){const on=S.tab==='area',pd=$('#pad'),was=pd.hidden;pd.hidden=!on;if(!on)return;const z=arZ(),key=S.pane+':'+z.i;if(key!==pad.key){pad.key=key;pad.strokes=[];pad.cur=null}if(!$('#padbody').hidden){if(was)padSize();else padRedraw()}}
 const H=window.claude&&window.claude.hot;
 const start=d=>{S=JSON.parse(JSON.stringify(DEF));if(d&&d.tab)Object.assign(S,d);if(['count','rel','net','area'].indexOf(S.tab)<0)S.tab='count';if(S.cut&&!S.cut.cells)S.cut=null;if(S.ar&&S.ar.flat&&!S.ar.flat.add){S.ar.flat.add=[];S.ar.solid.add=[]}['nv','nu','cut','ar'].forEach(k=>{if(S[k]==null)S[k]=JSON.parse(JSON.stringify(DEF[k]))});if(!S.qz.net)S.qz.net=JSON.parse(JSON.stringify(DEF.qz.net));if(!S.qz)S.qz=JSON.parse(JSON.stringify(DEF.qz));delete S.quiz;fixZ(S.qz.count);fixZ(S.qz.rel);fixZ(S.qz.net);if(!S.fd)S.fd=JSON.parse(JSON.stringify(DEF.fd));if(H&&H.snapshot)H.snapshot(()=>S);drawAll()};
 if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
